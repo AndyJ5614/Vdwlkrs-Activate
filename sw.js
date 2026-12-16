@@ -2,7 +2,7 @@
 // Site files: try the network first (so updates show up right away), fall back to the saved copy.
 // Discord profile pictures: use the saved copy right away and update it in the background.
 
-const CACHE = "vdwlkrs-v1";
+const CACHE = "vdwlkrs-v2";
 const CORE = [
   "./",
   "index.html",
@@ -16,6 +16,9 @@ const CORE = [
   "assets/avatars/jp.svg",
   "assets/avatars/mikey.svg",
   "assets/avatars/trent.svg",
+  "manifest.webmanifest",
+  "assets/icons/icon-192.png",
+  "assets/icons/apple-touch-icon.png",
 ];
 
 self.addEventListener("install", (event) => {

@@ -41,7 +41,7 @@ header.top {
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
-header.top .wrap { padding-top: 12px; padding-bottom: 12px; display: flex; align-items: center; gap: 12px; }
+header.top .wrap { padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: 12px; display: flex; align-items: center; gap: 12px; }
 .logo { font-weight: 900; letter-spacing: 0.04em; font-size: 1.35rem; line-height: 1; }
 .logo .v {
   background: linear-gradient(90deg, var(--pink), var(--blue), var(--green), var(--orange));
