@@ -39,8 +39,9 @@ function saveState() {
 // ---------- account sync ----------
 const noteTimers = {};
 
-function badgeRow(id) {
+function badgeRow(id, clearParty = false) {
   return {
+    ...(clearParty ? { earned_in_party: null } : {}),
     user_id: user.id,
     badge_id: id,
     earned_at: state.earned[id] ? new Date(state.earned[id]).toISOString() : null,
@@ -50,9 +51,9 @@ function badgeRow(id) {
   };
 }
 
-async function syncBadge(id) {
+async function syncBadge(id, clearParty = false) {
   if (!user) return;
-  const { error } = await sb.from("badge_progress").upsert(badgeRow(id));
+  const { error } = await sb.from("badge_progress").upsert(badgeRow(id, clearParty));
   if (error) toast("Couldn't save to your account. Check your connection.");
 }
 
@@ -75,7 +76,7 @@ async function loadAccount() {
   const [prog, sets, prof] = await Promise.all([
     sb.from("badge_progress").select("badge_id, earned_at, pinned, note"),
     sb.from("user_settings").select("sort, excluded_rooms").maybeSingle(),
-    sb.from("profiles").select("display_name, avatar_url").eq("id", user.id).maybeSingle(),
+    sb.from("profiles").select("display_name, avatar_url, color").eq("id", user.id).maybeSingle(),
   ]);
   if (prog.error) { toast("Couldn't load your account. Showing what's saved on this phone."); return; }
   profile = prof.data;
@@ -133,6 +134,8 @@ async function onAuth(session) {
   ui.sort = state.sort || "difficulty";
   $("sort").value = ui.sort;
   renderAccount();
+  party = null; invites = [];
+  if (user) { startLive(); await refreshParty(); } else { stopLive(); renderParty(); }
   if (badges.length) { renderRoomChips(); render(); }
 }
 
@@ -146,10 +149,12 @@ function renderAccount(mode) {
   const name = profile?.display_name || user.user_metadata?.full_name || "You";
   const pic = profile?.avatar_url || user.user_metadata?.avatar_url;
   el.innerHTML = `
-    <button class="acct" id="acctBtn" aria-haspopup="true">
+    <button class="acct" id="acctBtn" aria-haspopup="true" style="--ring:${esc(profile?.color || "var(--cyan)")}">
       ${pic ? `<img src="${esc(pic)}" alt="">` : ""}<span class="acct-name">${esc(name)}</span>
     </button>
     <div class="acct-menu" id="acctMenu" hidden>
+      <div class="menu-label">My party color</div>
+      <div class="swatches">${PALETTE.map((c) => `<button class="swatch ${profile?.color === c ? "on" : ""}" data-color="${c}" style="--c:${c}" aria-label="Color ${c}"></button>`).join("")}</div>
       <button id="logoutBtn">Log out</button>
     </div>`;
 }
@@ -161,6 +166,285 @@ function toast(msg) {
   el.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove("show"), 3500);
+}
+
+// ---------- party mode ----------
+const PALETTE = ["#ff4fd8", "#4d8dff", "#3dff8f", "#ff9a3c", "#22e6ff", "#b26bff", "#ffe14d", "#ff4d5e", "#ffffff"];
+const PARTY_HOURS = [[1, "1 hour"], [2, "2 hours"], [3, "3 hours"], [4, "4 hours"], [6, "6 hours"], [8, "8 hours"], [12, "12 hours"], [24, "24 hours"], [0, "No auto end"]];
+let party = null;     // { id, code, hostId, expiresAt, members: [...], has: {badge: Set(userIds)}, partyMade: {badge: Set} }
+let invites = [];
+const partyUI = { sizeFilter: true, size: null };
+let liveChannel = null;
+let refreshTimer = null;
+
+const memberColor = (m, i) => m.color || PALETTE[i % PALETTE.length];
+const partySize = () => Math.min(6, Math.max(1, partyUI.size || party?.members.length || 1));
+
+async function rpc(name, args) {
+  const { data, error } = await sb.rpc(name, args);
+  if (error) { toast(error.message || "Something went wrong."); throw error; }
+  return data;
+}
+
+function refreshSoon() {
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(refreshParty, 250);
+}
+
+async function refreshParty() {
+  if (!user || !sb) { party = null; invites = []; renderParty(); return; }
+  const { data, error } = await sb.rpc("party_state");
+  if (error) return;
+  const wasIn = !!party;
+  if (!data) {
+    party = null;
+    const inv = await sb.rpc("my_invites");
+    invites = inv.data || [];
+    if (wasIn) { await loadAccount(); toast("You're out of the party. Back to your own list."); }
+    renderParty(); render();
+    maybeJoinFromLink();
+    return;
+  }
+  const has = {}, partyMade = {};
+  for (const r of data.progress) {
+    (has[r.b] ||= new Set()).add(r.u);
+    if (r.p) (partyMade[r.b] ||= new Set()).add(r.u);
+  }
+  party = {
+    id: data.party.id, code: data.party.code, hostId: data.party.host_id, expiresAt: data.party.expires_at,
+    members: data.members.map((m, i) => ({ ...m, color: memberColor(m, i) })),
+    has, partyMade,
+  };
+  // keep my own personal list in step with what the party checked for me
+  for (const b of badges) {
+    const mine = has[b.id]?.has(user.id);
+    if (mine && !state.earned[b.id]) state.earned[b.id] = Date.now();
+    if (!mine && state.earned[b.id]) delete state.earned[b.id];
+  }
+  saveState();
+  invites = [];
+  renderParty(); render();
+}
+
+function startLive() {
+  if (!sb || liveChannel) return;
+  liveChannel = sb.channel("vdwlkrs-live");
+  for (const table of ["badge_progress", "party_members", "parties", "party_invites"]) {
+    liveChannel.on("postgres_changes", { event: "*", schema: "public", table }, refreshSoon);
+  }
+  liveChannel.subscribe();
+}
+function stopLive() {
+  if (liveChannel) { sb.removeChannel(liveChannel); liveChannel = null; }
+}
+
+const isComplete = (id) => !!party && party.members.length > 0 && (party.has[id]?.size || 0) >= party.members.length;
+const isDone = (id) => (party ? isComplete(id) : !!state.earned[id]);
+
+// Does this badge fit a party of n people? Uses "done before with" first, then the ideal count.
+function fitsSize(b, n) {
+  const done = String(b.completedAs || "").split(/[,\s]+/).map(Number).filter((x) => x > 0);
+  const ideal = parseInt(b.players, 10);
+  if (done.length) return done.includes(n) || ideal === n;
+  if (!isNaN(ideal)) return ideal === n;
+  return true;
+}
+
+async function partyMark(id, earned, users = null) {
+  // show it right away, then confirm with the server
+  const set = (party.has[id] ||= new Set());
+  const who = users || party.members.map((m) => m.id);
+  for (const u of who) {
+    if (earned) set.add(u);
+    else if (party.partyMade[id]?.has(u) || (users && u === user.id)) set.delete(u);
+  }
+  render();
+  try {
+    await rpc("party_mark", { p_badge: id, p_earned: earned, p_users: users });
+  } finally {
+    await refreshParty();
+  }
+  if (!earned && !users && isComplete(id)) toast("Everyone already had this one before the party.");
+}
+
+function avatarHTML(m, cls = "") {
+  const initial = esc((m.name || "?").trim().charAt(0).toUpperCase());
+  return `<span class="av ${cls}" style="--ring:${esc(m.color)}">${m.avatar ? `<img src="${esc(m.avatar)}" alt="">` : `<span class="av-initial">${initial}</span>`}</span>`;
+}
+
+function timeText(iso) {
+  return new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+function renderParty() {
+  const el = $("party");
+  if (!user || !sb) {
+    el.innerHTML = user === null && sb ? `<div class="party-card idle"><div class="party-title">Party mode</div><p class="muted small">Log in with Discord to party up with friends.</p></div>` : "";
+    return;
+  }
+  if (!party) {
+    el.innerHTML = `
+      <div class="party-card idle">
+        <div class="party-title">Party mode</div>
+        <div class="party-actions">
+          <button class="btn primary" data-act="start">Start party</button>
+          <form class="join" id="joinForm" autocomplete="off">
+            <input id="joinCode" maxlength="4" placeholder="CODE" aria-label="Party code" autocapitalize="characters">
+            <button class="btn" type="submit">Join</button>
+          </form>
+        </div>
+        ${invites.map((i) => `
+          <div class="invite">
+            ${avatarHTML({ name: i.inviter_name, avatar: i.inviter_avatar, color: i.inviter_color || PALETTE[1] }, "sm")}
+            <span><b>${esc(i.inviter_name || "Someone")}</b> invited you to party <b>${esc(i.code)}</b></span>
+            <button class="btn primary sm" data-act="accept" data-party="${i.party_id}">Join</button>
+            <button class="btn ghost sm" data-act="decline" data-party="${i.party_id}">✕</button>
+          </div>`).join("")}
+      </div>`;
+    return;
+  }
+  const amHost = party.hostId === user.id;
+  const n = partySize();
+  el.innerHTML = `
+    <div class="party-card live">
+      <div class="party-top">
+        <div>
+          <div class="party-label">PARTY</div>
+          <div class="party-code">${esc(party.code)}</div>
+        </div>
+        <div class="party-top-right">
+          <div class="muted small">${party.expiresAt ? "Auto-ends " + timeText(party.expiresAt) : "No auto end"}</div>
+          <div class="party-buttons">
+            <button class="btn sm" data-act="share">Share</button>
+            <button class="btn sm" data-act="invite">Invite</button>
+          </div>
+        </div>
+      </div>
+      <div class="party-members">
+        ${party.members.map((m) => `
+          <div class="pm">
+            ${avatarHTML(m)}
+            <span class="pm-name" style="color:${esc(m.color)}">${m.id === party.hostId ? "👑 " : ""}${esc(m.name || "Player")}</span>
+          </div>`).join("")}
+      </div>
+      <div class="party-filter">
+        <label class="switch"><input type="checkbox" id="sizeToggle" ${partyUI.sizeFilter ? "checked" : ""}><span></span></label>
+        <span>Only badges for</span>
+        <select id="sizeSel" aria-label="Party size">${[1, 2, 3, 4, 5, 6].map((k) => `<option value="${k}" ${k === n ? "selected" : ""}>${k}</option>`).join("")}</select>
+        <span>players</span>
+      </div>
+      <div class="party-bottom">
+        <button class="btn ghost sm" data-act="leave">Leave party</button>
+        ${amHost ? `<button class="btn danger sm" data-act="end">End party</button>` : ""}
+      </div>
+    </div>`;
+}
+
+// ---------- pop-up boxes ----------
+let modalResolve = null;
+function openModal(html) {
+  $("modalBody").innerHTML = html;
+  $("modal").hidden = false;
+  return new Promise((res) => { modalResolve = res; });
+}
+function closeModal(value) {
+  $("modal").hidden = true;
+  $("modalBody").innerHTML = "";
+  if (modalResolve) { modalResolve(value); modalResolve = null; }
+}
+function confirmBox(title, text, yes, danger = false) {
+  return openModal(`
+    <h3>${title}</h3>
+    <p class="muted">${text}</p>
+    <div class="modal-buttons">
+      <button class="btn ghost" data-modal="no">Cancel</button>
+      <button class="btn ${danger ? "danger" : "primary"}" data-modal="yes">${yes}</button>
+    </div>`);
+}
+
+async function startPartyFlow() {
+  const res = await openModal(`
+    <h3>Start a party</h3>
+    <p class="muted">Friends join with your code. Everyone's checks show up live.</p>
+    <label class="field">Auto-end after
+      <select id="hoursSel">${PARTY_HOURS.map(([h, label]) => `<option value="${h}" ${h === 4 ? "selected" : ""}>${label}</option>`).join("")}</select>
+    </label>
+    <div class="modal-buttons">
+      <button class="btn ghost" data-modal="no">Cancel</button>
+      <button class="btn primary" data-modal="yes">Start</button>
+    </div>`);
+  if (res?.answer !== "yes") return;
+  try {
+    await rpc("create_party", { p_hours: Number(res.hours) });
+    partyUI.size = null;
+    await refreshParty();
+  } catch { /* toast already shown */ }
+}
+
+async function joinParty(code) {
+  code = String(code || "").trim().toUpperCase();
+  if (code.length !== 4) return toast("Party codes are 4 letters or numbers.");
+  try {
+    await rpc("join_party", { p_code: code });
+    partyUI.size = null;
+    await refreshParty();
+    toast(`Joined party ${code}!`);
+  } catch { /* toast already shown */ }
+}
+
+async function invitePeopleFlow() {
+  const { data } = await sb.rpc("past_partners");
+  const inParty = new Set(party.members.map((m) => m.id));
+  const people = (data || []).filter((p) => !inParty.has(p.id));
+  const res = await openModal(`
+    <h3>Invite to party ${esc(party.code)}</h3>
+    ${people.length ? `<div class="people">${people.map((p, i) => `
+      <div class="person">
+        ${avatarHTML({ ...p, color: p.color || PALETTE[i % PALETTE.length] }, "sm")}
+        <span>${esc(p.name || "Player")}</span>
+        <button class="btn primary sm" data-invite="${p.id}">Invite</button>
+      </div>`).join("")}</div>`
+      : `<p class="muted">People you've partied with before show up here. For now, share the code or link.</p>`}
+    <div class="modal-buttons">
+      <button class="btn" data-modal="share">Share link</button>
+      <button class="btn ghost" data-modal="no">Done</button>
+    </div>`);
+  if (res?.answer === "share") sharePartyLink();
+}
+
+async function sharePartyLink() {
+  const url = `${location.origin}${location.pathname}?join=${party.code}`;
+  const text = `Join my Activate party! Code: ${party.code}`;
+  try {
+    if (navigator.share) { await navigator.share({ title: "Vdwlkrs party", text, url }); return; }
+  } catch { return; }
+  try { await navigator.clipboard.writeText(url); toast("Link copied!"); }
+  catch { toast(`Code: ${party.code}`); }
+}
+
+// ?join=CODE links
+const PENDING_KEY = "vdwlkrs-pending-join";
+(function readJoinLink() {
+  const code = new URLSearchParams(location.search).get("join");
+  if (!code) return;
+  try { localStorage.setItem(PENDING_KEY, code.toUpperCase().slice(0, 4)); } catch {}
+  history.replaceState(null, "", location.pathname);
+})();
+async function maybeJoinFromLink() {
+  let code = null;
+  try { code = localStorage.getItem(PENDING_KEY); } catch {}
+  if (!code || party) return;
+  try { localStorage.removeItem(PENDING_KEY); } catch {}
+  const res = await confirmBox("Join party?", `Join party <b>${esc(code)}</b>?`, "Join");
+  if (res?.answer === "yes") joinParty(code);
+}
+
+async function setMyColor(color) {
+  const { error } = await sb.from("profiles").update({ color }).eq("id", user.id);
+  if (error) return toast("Couldn't save your color.");
+  profile = { ...(profile || {}), color };
+  renderAccount();
+  if (party) refreshParty();
 }
 
 // ---------- helpers ----------
@@ -196,9 +480,9 @@ function renderRoomChips() {
 
 function renderProgress() {
   const avail = badges.filter(isAvailable);
-  const earned = avail.filter((b) => state.earned[b.id]).length;
+  const earned = avail.filter((b) => isDone(b.id)).length;
   const total = avail.length;
-  $("count").innerHTML = `${earned} <span>/ ${total} badges</span>`;
+  $("count").innerHTML = `${earned} <span>/ ${total} badges${party ? " · whole party" : ""}</span>`;
   $("barFill").style.width = total ? (earned / total) * 100 + "%" : "0";
 
   const marks = [...TROPHIES.filter((t) => t.at < total), { name: "Platinum", at: total, cls: "t-platinum" }];
@@ -218,8 +502,20 @@ function renderProgress() {
     : `<span class="trophy t-platinum">Platinum!</span> 💎`;
 }
 
+function ringsHTML(b) {
+  if (!party) return "";
+  const have = party.has[b.id] || new Set();
+  return `
+    <div class="rings">
+      ${party.members.map((m) => `
+        <button class="ring ${have.has(m.id) ? "has" : ""}" data-member="${m.id}" data-badge="${b.id}" style="--ring:${esc(m.color)}"
+          aria-label="${esc(m.name || "Player")} ${have.has(m.id) ? "has" : "doesn't have"} this">${avatarHTML(m, "xs")}</button>`).join("")}
+      <span class="ring-count">${[...have].filter((u) => party.members.some((m) => m.id === u)).length}/${party.members.length}</span>
+    </div>`;
+}
+
 function badgeHTML(b) {
-  const earned = !!state.earned[b.id];
+  const earned = isDone(b.id);
   const pinned = !!state.pinned[b.id];
   const open = ui.open.has(b.id);
   const tags = [
@@ -261,6 +557,7 @@ function badgeHTML(b) {
         </div>
         <button class="pin" data-pin="${b.id}" aria-label="Pin ${esc(b.name)}">★</button>
       </div>
+      ${ringsHTML(b)}
       ${details}
     </div>`;
 }
@@ -269,8 +566,9 @@ function filtered() {
   const q = ui.search.trim().toLowerCase();
   let list = badges.filter((b) => {
     if (!isAvailable(b)) return false;
-    if (ui.status === "earned" && !state.earned[b.id]) return false;
-    if (ui.status === "remaining" && state.earned[b.id]) return false;
+    if (ui.status === "earned" && !isDone(b.id)) return false;
+    if (ui.status === "remaining" && isDone(b.id)) return false;
+    if (party && partyUI.sizeFilter && !fitsSize(b, partySize())) return false;
     if (ui.room === "none" && b.rooms.length) return false;
     if (ui.room !== "all" && ui.room !== "none" && !b.rooms.includes(ui.room)) return false;
     if (ui.difficulty === "unrated" && b.difficulty) return false;
@@ -301,12 +599,38 @@ document.addEventListener("click", (e) => {
   const menu = $("acctMenu");
   if (e.target.closest("#acctBtn")) { menu.hidden = !menu.hidden; return; }
   if (menu && !e.target.closest("#acctMenu")) menu.hidden = true;
+  const sw = e.target.closest("[data-color]");
+  if (sw) return setMyColor(sw.dataset.color);
+
+  const m = e.target.closest("[data-modal]");
+  if (m) {
+    const hours = $("hoursSel")?.value;
+    return closeModal({ answer: m.dataset.modal, hours });
+  }
+  if (e.target.id === "modal") return closeModal({ answer: "no" });
+  const inv = e.target.closest("[data-invite]");
+  if (inv) {
+    inv.disabled = true;
+    rpc("invite_to_party", { p_user: inv.dataset.invite }).then(() => { inv.textContent = "Sent"; }).catch(() => { inv.disabled = false; });
+    return;
+  }
+
+  const act = e.target.closest("[data-act]");
+  if (act) return partyAction(act.dataset.act, act.dataset.party);
+
+  const ring = e.target.closest("[data-member]");
+  if (ring && party) {
+    const has = party.has[ring.dataset.badge]?.has(ring.dataset.member);
+    return partyMark(ring.dataset.badge, !has, [ring.dataset.member]);
+  }
+
   const t = e.target.closest("[data-check],[data-pin],[data-toggle],[data-reveal],[data-room],#status button");
   if (!t) return;
   if (t.dataset.check) {
     const id = t.dataset.check;
+    if (party) return partyMark(id, !isComplete(id));
     if (state.earned[id]) delete state.earned[id]; else state.earned[id] = Date.now();
-    saveState(); render(); syncBadge(id);
+    saveState(); render(); syncBadge(id, true);
   } else if (t.dataset.pin) {
     const id = t.dataset.pin;
     if (state.pinned[id]) delete state.pinned[id]; else state.pinned[id] = true;
@@ -327,6 +651,45 @@ document.addEventListener("click", (e) => {
     renderList();
   }
 });
+
+async function partyAction(act, partyId) {
+  if (act === "start") return startPartyFlow();
+  if (act === "share") return sharePartyLink();
+  if (act === "invite") return invitePeopleFlow();
+  if (act === "accept") {
+    try { await rpc("accept_invite", { p_party: partyId }); partyUI.size = null; await refreshParty(); } catch {}
+    return;
+  }
+  if (act === "decline") {
+    try { await rpc("decline_invite", { p_party: partyId }); await refreshParty(); } catch {}
+    return;
+  }
+  if (act === "leave") {
+    const res = await confirmBox("Leave the party?", "Your badges stay saved. You can rejoin with the code while the party is still going.", "Leave", true);
+    if (res?.answer !== "yes") return;
+    try { await rpc("leave_party"); await refreshParty(); } catch {}
+    return;
+  }
+  if (act === "end") {
+    const res = await confirmBox("End the party for everyone?", "Everyone goes back to their own list. All badges stay saved.", "End party", true);
+    if (res?.answer !== "yes") return;
+    try { await rpc("end_party"); await refreshParty(); } catch {}
+  }
+}
+
+document.addEventListener("submit", (e) => {
+  if (e.target.id === "joinForm") { e.preventDefault(); joinParty($("joinCode").value); }
+});
+
+document.addEventListener("change", (e) => {
+  if (e.target.id === "sizeToggle") { partyUI.sizeFilter = e.target.checked; render(); }
+  if (e.target.id === "sizeSel") { partyUI.size = Number(e.target.value); render(); }
+});
+
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("modal").hidden) closeModal({ answer: "no" }); });
+
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && user) refreshParty(); });
+setInterval(() => { if (user && document.visibilityState === "visible") refreshParty(); }, 20000);
 
 document.addEventListener("input", (e) => {
   if (e.target.dataset.note) {
