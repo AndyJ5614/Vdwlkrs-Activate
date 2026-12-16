@@ -13,7 +13,7 @@ const TROPHIES = [
   { name: "Gold", at: 75, cls: "t-gold" },
 ];
 
-const emptyState = () => ({ earned: {}, pinned: {}, notes: {}, excludedRooms: [], sort: "difficulty" });
+const emptyState = () => ({ earned: {}, pinned: {}, notes: {}, excludedRooms: [], sort: "difficulty", profile: null });
 
 let badges = [];
 let user = null;      // Supabase user when logged in
@@ -51,10 +51,85 @@ function badgeRow(id, clearParty = false) {
   };
 }
 
+// ---------- bad signal mode: outbox ----------
+// Every change goes into an outbox saved on the phone first, then gets sent.
+// If there's no signal, it waits and sends when the connection comes back.
+let outbox = [];
+let flushing = false;
+const outboxKey = () => `${STORE_KEY}:outbox:${user.id}`;
+const partyCacheKey = () => `${STORE_KEY}:party:${user.id}`;
+
+function loadOutbox() {
+  try { outbox = user ? JSON.parse(localStorage.getItem(outboxKey()) || "[]") : []; } catch { outbox = []; }
+}
+function saveOutbox() {
+  if (!user) return;
+  try { localStorage.setItem(outboxKey(), JSON.stringify(outbox)); } catch {}
+  renderSync();
+}
+function queue(op) {
+  if (!user) return;
+  // keep only the latest change for the same badge or settings
+  if (op.k === "badge") {
+    const old = outbox.find((o) => o.k === "badge" && o.id === op.id);
+    if (old) { old.clearParty ||= op.clearParty; saveOutbox(); return; }
+  }
+  if (op.k === "settings" && outbox.some((o) => o.k === "settings")) { saveOutbox(); return; }
+  outbox.push(op);
+  saveOutbox();
+}
+
+const isNetworkError = (err) => !navigator.onLine || /fetch|network|load failed|timed? ?out/i.test(String(err?.message || err));
+
+async function sendOp(op) {
+  if (op.k === "badge") return sb.from("badge_progress").upsert(badgeRow(op.id, op.clearParty));
+  if (op.k === "settings") {
+    return sb.from("user_settings").upsert({
+      user_id: user.id, sort: state.sort, excluded_rooms: state.excludedRooms, updated_at: new Date().toISOString(),
+    });
+  }
+  if (op.k === "mark") return sb.rpc("party_mark", { p_badge: op.badge, p_earned: op.earned, p_users: op.users });
+  if (op.k === "pin") return sb.rpc("party_pin", { p_badge: op.badge, p_pinned: op.pinned });
+  return { error: null };
+}
+
+async function flushOutbox() {
+  if (!user || !sb || flushing) return;
+  flushing = true;
+  renderSync();
+  try {
+    while (outbox.length) {
+      const op = outbox[0];
+      let error;
+      try { ({ error } = await sendOp(op)); } catch (e) { error = e; }
+      if (error && isNetworkError(error)) break;           // no signal: try again later
+      if (error) toast(error.message || "One change couldn't be saved.");  // real problem: drop it
+      outbox.shift();
+      saveOutbox();
+    }
+  } finally {
+    flushing = false;
+    renderSync();
+  }
+}
+
+function renderSync() {
+  const el = $("sync");
+  if (!el) return;
+  const n = outbox.length;
+  const offline = !navigator.onLine;
+  if (!user || (!n && !offline)) { el.hidden = true; return; }
+  el.hidden = false;
+  el.className = "sync " + (offline ? "off" : "busy");
+  el.textContent = offline
+    ? (n ? `Offline · ${n} to sync` : "Offline")
+    : (flushing ? `Syncing ${n}…` : `${n} waiting to sync`);
+}
+
 async function syncBadge(id, clearParty = false) {
   if (!user) return;
-  const { error } = await sb.from("badge_progress").upsert(badgeRow(id, clearParty));
-  if (error) toast("Couldn't save to your account. Check your connection.");
+  queue({ k: "badge", id, clearParty });
+  flushOutbox();
 }
 
 function syncNoteSoon(id) {
@@ -64,10 +139,8 @@ function syncNoteSoon(id) {
 
 async function syncSettings() {
   if (!user) return;
-  const { error } = await sb.from("user_settings").upsert({
-    user_id: user.id, sort: state.sort, excluded_rooms: state.excludedRooms, updated_at: new Date().toISOString(),
-  });
-  if (error) toast("Couldn't save your settings.");
+  queue({ k: "settings" });
+  flushOutbox();
 }
 
 // Load your account's progress. The first time you log in, anything you checked
@@ -78,7 +151,11 @@ async function loadAccount() {
     sb.from("user_settings").select("sort, excluded_rooms").maybeSingle(),
     sb.from("profiles").select("display_name, avatar_url, color").eq("id", user.id).maybeSingle(),
   ]);
-  if (prog.error) { toast("Couldn't load your account. Showing what's saved on this phone."); return; }
+  if (prog.error) {
+    if (!isNetworkError(prog.error)) toast("Couldn't load your account. Showing what's saved on this phone.");
+    profile = state.profile || null;
+    return;
+  }
   profile = prof.data;
 
   const next = emptyState();
@@ -96,6 +173,18 @@ async function loadAccount() {
   for (const [id, n] of Object.entries(guest.notes)) if (!next.notes[id]) { next.notes[id] = n; changed.add(id); }
   const hadSettings = !!sets.data;
   if (!hadSettings) { next.sort = guest.sort || next.sort; next.excludedRooms = guest.excludedRooms || []; }
+
+  // changes made with no signal that haven't been sent yet win over what the server has
+  const local = state;
+  for (const op of outbox) {
+    if (op.k === "badge") {
+      for (const f of ["earned", "pinned", "notes"]) {
+        if (local[f][op.id]) next[f][op.id] = local[f][op.id]; else delete next[f][op.id];
+      }
+    }
+    if (op.k === "settings") { next.sort = local.sort; next.excludedRooms = local.excludedRooms; }
+  }
+  next.profile = profile;
 
   state = next;
   if (changed.size) {
@@ -127,8 +216,11 @@ async function onAuth(session) {
   user = newUser;
   profile = null;
   state = loadState(storeKey());
+  loadOutbox();
+  renderSync();
   if (user) {
     renderAccount("loading");
+    await flushOutbox();
     await loadAccount();
   }
   ui.sort = state.sort || "difficulty";
@@ -191,10 +283,67 @@ function refreshSoon() {
   refreshTimer = setTimeout(refreshParty, 250);
 }
 
+function applyMark(p, id, earned, users) {
+  const set = (p.has[id] ||= new Set());
+  const made = (p.partyMade[id] ||= new Set());
+  for (const u of users || p.members.map((m) => m.id)) {
+    if (earned) { if (!set.has(u)) { set.add(u); made.add(u); } }
+    else if (made.has(u) || (users && u === user.id)) { set.delete(u); made.delete(u); }
+  }
+}
+function applyPin(p, id, pinned) {
+  if (pinned) p.pins[id] ||= user.id; else delete p.pins[id];
+}
+
+function buildParty(data) {
+  const has = {}, partyMade = {};
+  for (const r of data.progress) {
+    (has[r.b] ||= new Set()).add(r.u);
+    if (r.p) (partyMade[r.b] ||= new Set()).add(r.u);
+  }
+  const p = {
+    id: data.party.id, code: data.party.code, hostId: data.party.host_id, expiresAt: data.party.expires_at,
+    members: data.members.map((m, i) => ({ ...m, color: memberColor(m, i) })),
+    has, partyMade,
+    pins: Object.fromEntries((data.pins || []).map((x) => [x.b, x.by])),
+  };
+  // replay changes that haven't been sent yet
+  for (const op of outbox) {
+    if (op.party !== p.id) continue;
+    if (op.k === "mark") applyMark(p, op.badge, op.earned, op.users);
+    if (op.k === "pin") applyPin(p, op.badge, op.pinned);
+  }
+  return p;
+}
+
+function syncMineFromParty() {
+  for (const b of badges) {
+    const mine = party.has[b.id]?.has(user.id);
+    if (mine && !state.earned[b.id]) state.earned[b.id] = Date.now();
+    if (!mine && state.earned[b.id]) delete state.earned[b.id];
+  }
+  saveState();
+}
+
+function useCachedParty() {
+  if (party) return;
+  try {
+    const cached = JSON.parse(localStorage.getItem(partyCacheKey()) || "null");
+    if (cached) { party = buildParty(cached); renderParty(); render(); }
+  } catch {}
+}
+
 async function refreshParty() {
   if (!user || !sb) { party = null; invites = []; renderParty(); return; }
-  const { data, error } = await sb.rpc("party_state");
-  if (error) return;
+  await flushOutbox();
+  if (outbox.some((o) => o.k === "mark" || o.k === "pin")) { useCachedParty(); return; }  // still offline
+  let data, error;
+  try { ({ data, error } = await sb.rpc("party_state")); } catch (e) { error = e; }
+  if (error) { if (isNetworkError(error)) useCachedParty(); return; }
+  try {
+    if (data) localStorage.setItem(partyCacheKey(), JSON.stringify(data));
+    else localStorage.removeItem(partyCacheKey());
+  } catch {}
   const wasIn = !!party;
   if (!data) {
     party = null;
@@ -205,24 +354,9 @@ async function refreshParty() {
     maybeJoinFromLink();
     return;
   }
-  const has = {}, partyMade = {};
-  for (const r of data.progress) {
-    (has[r.b] ||= new Set()).add(r.u);
-    if (r.p) (partyMade[r.b] ||= new Set()).add(r.u);
-  }
-  party = {
-    id: data.party.id, code: data.party.code, hostId: data.party.host_id, expiresAt: data.party.expires_at,
-    members: data.members.map((m, i) => ({ ...m, color: memberColor(m, i) })),
-    has, partyMade,
-    pins: Object.fromEntries((data.pins || []).map((x) => [x.b, x.by])),
-  };
+  party = buildParty(data);
   // keep my own personal list in step with what the party checked for me
-  for (const b of badges) {
-    const mine = has[b.id]?.has(user.id);
-    if (mine && !state.earned[b.id]) state.earned[b.id] = Date.now();
-    if (!mine && state.earned[b.id]) delete state.earned[b.id];
-  }
-  saveState();
+  syncMineFromParty();
   invites = [];
   renderParty(); render();
 }
@@ -248,9 +382,10 @@ function pinColor(id) {
 
 async function partyPin(id) {
   const on = !party.pins[id];
-  if (on) party.pins[id] = user.id; else delete party.pins[id];
+  applyPin(party, id, on);
   renderList();
-  try { await rpc("party_pin", { p_badge: id, p_pinned: on }); } finally { await refreshParty(); }
+  queue({ k: "pin", party: party.id, badge: id, pinned: on });
+  await refreshParty();
 }
 
 const isComplete = (id) => !!party && party.members.length > 0 && (party.has[id]?.size || 0) >= party.members.length;
@@ -266,19 +401,12 @@ function fitsSize(b, n) {
 }
 
 async function partyMark(id, earned, users = null) {
-  // show it right away, then confirm with the server
-  const set = (party.has[id] ||= new Set());
-  const who = users || party.members.map((m) => m.id);
-  for (const u of who) {
-    if (earned) set.add(u);
-    else if (party.partyMade[id]?.has(u) || (users && u === user.id)) set.delete(u);
-  }
+  // show it right away, save it in the outbox, then send when there's signal
+  applyMark(party, id, earned, users);
+  syncMineFromParty();
   render();
-  try {
-    await rpc("party_mark", { p_badge: id, p_earned: earned, p_users: users });
-  } finally {
-    await refreshParty();
-  }
+  queue({ k: "mark", party: party.id, badge: id, earned, users });
+  await refreshParty();
   if (!earned && !users && isComplete(id)) toast("Everyone already had this one before the party.");
 }
 
@@ -707,6 +835,13 @@ document.addEventListener("change", (e) => {
 });
 
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("modal").hidden) closeModal({ answer: "no" }); });
+
+window.addEventListener("online", () => { renderSync(); if (user) refreshParty(); else flushOutbox(); });
+window.addEventListener("offline", renderSync);
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
 
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && user) refreshParty(); });
 setInterval(() => { if (user && document.visibilityState === "visible") refreshParty(); }, 20000);

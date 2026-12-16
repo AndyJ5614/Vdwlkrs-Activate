@@ -290,3 +290,10 @@ footer { color: var(--muted); font-size: 0.8rem; text-align: center; margin-top:
 
 /* party pins glow in the color of whoever pinned them */
 .badge.pinned .pin[style] { color: var(--pin); text-shadow: 0 0 10px var(--pin); }
+
+/* sync status */
+header.top .wrap { position: relative; }
+.sync { position: absolute; top: calc(100% + 6px); right: 14px; z-index: 11; pointer-events: none; box-shadow: 0 4px 14px rgba(0,0,0,0.5); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: 0.72rem; font-weight: 700; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+.sync[hidden] { display: none; }
+.sync.off { background: rgba(23, 27, 39, 0.92); color: var(--muted); border: 1px solid var(--line); }
+.sync.busy { background: rgba(40, 26, 12, 0.92); color: var(--orange); border: 1px solid rgba(255, 154, 60, 0.5); }
