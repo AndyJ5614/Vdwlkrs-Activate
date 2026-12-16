@@ -163,6 +163,7 @@ function render() {
                 <span class="board-count"><b>${n}</b> / ${total}</span>
               </div>
               <div class="mini-bar"><div style="width:${total ? (n / total) * 100 : 0}%"></div></div>
+              ${statsLine(m)}
               ${trophy ? `<div class="trophy ${trophy.cls} small">${trophy.name}${trophy.name === "Platinum" ? " 💎" : ""}</div>` : `<div class="muted small">${25 - n} more to <span class="trophy t-bronze">Bronze</span></div>`}
             </div>
           </div>`;
@@ -200,6 +201,21 @@ function render() {
       <button class="btn ghost sm" data-act="more">Make or join another crew</button>
     </div>
     <div id="moreCrews" hidden>${joinCard}</div>`;
+}
+
+// Activate stats under each name (after they've synced)
+function statsLine(m) {
+  const a = m.activate;
+  if (!a) return "";
+  const loc = [...(a.locations || [])].sort((x, y) => (y.beaten?.length || 0) - (x.beaten?.length || 0))[0];
+  const levels = (a.locations || []).reduce((n, l) => n + (l.beaten?.length || 0), 0);
+  const bits = [
+    a.summary?.coins != null ? `🪙 <b>${a.summary.coins.toLocaleString()}</b>` : "",
+    loc?.playerRank != null ? `Rank <b>${loc.playerRank}</b>` : "",
+    loc?.totalScore != null ? `<b>${loc.totalScore.toLocaleString()}</b> pts` : "",
+    `<b>${levels}</b> levels`,
+  ].filter(Boolean);
+  return `<div class="board-stats">${bits.join(" · ")}</div>`;
 }
 
 // ---------- actions ----------

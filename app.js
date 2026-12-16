@@ -648,6 +648,13 @@ async function activateSyncFlow() {
   }
 
   if (state.activateUsername !== name) { state.activateUsername = name; saveState(); syncSettings(); }
+
+  // save stats and levels beaten for the Games and Crew pages
+  const snapshot = { user_id: user.id, username: data.username || name, summary: data.summary || null, locations: data.locations || [], synced_at: new Date().toISOString() };
+  try { localStorage.setItem(`${STORE_KEY}:activate:${user.id}`, JSON.stringify(snapshot)); } catch {}
+  sb.from("activate_stats").upsert(snapshot).then(({ error }) => {
+    if (error && !isNetworkError(error)) console.warn("Stats not saved to account (run 08_activate_stats.sql):", error.message);
+  });
   const added = [], unknown = [];
   for (const a of data.earned || []) {
     const b = matchActivateBadge(a);
@@ -661,7 +668,8 @@ async function activateSyncFlow() {
   const total = (data.earned || []).length;
   await openModal(`
     <h3>${added.length ? `Added ${added.length} badge${added.length === 1 ? "" : "s"}!` : "You're all caught up"}</h3>
-    <p class="muted">Activate says <b>${esc(name)}</b> has earned ${total} badge${total === 1 ? "" : "s"}${data.locations?.length ? "" : " (no locations played yet)"}.</p>
+    <p class="muted">Activate says <b>${esc(name)}</b> has earned ${total} badge${total === 1 ? "" : "s"}${data.locations?.length ? "" : " (no locations played yet)"}.
+      Your stats and levels beaten are updated on the <a href="games.html">Games</a> page.</p>
     ${added.length ? `<div class="sync-list">${added.map((n) => `<span class="tag">✓ ${esc(n)}</span>`).join("")}</div>` : ""}
     ${unknown.length ? `<p class="muted small">Not on our list yet: ${unknown.map(esc).join(", ")}</p>` : ""}
     <div class="modal-buttons"><button class="btn primary" data-modal="ok">Nice</button></div>`);
