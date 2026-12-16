@@ -13,9 +13,10 @@ const TROPHIES = [
   { name: "Gold", at: 75, cls: "t-gold" },
 ];
 
-const emptyState = () => ({ earned: {}, pinned: {}, notes: {}, excludedRooms: [], sort: "difficulty", profile: null });
+const emptyState = () => ({ earned: {}, pinned: {}, notes: {}, excludedRooms: [], sort: "difficulty", location: null, profile: null });
 
 let badges = [];
+let locations = [];
 let user = null;      // Supabase user when logged in
 let profile = null;   // { display_name, avatar_url }
 let state = loadState(STORE_KEY);
@@ -84,9 +85,11 @@ const isNetworkError = (err) => !navigator.onLine || /fetch|network|load failed|
 async function sendOp(op) {
   if (op.k === "badge") return sb.from("badge_progress").upsert(badgeRow(op.id, op.clearParty));
   if (op.k === "settings") {
-    return sb.from("user_settings").upsert({
-      user_id: user.id, sort: state.sort, excluded_rooms: state.excludedRooms, updated_at: new Date().toISOString(),
-    });
+    const row = { user_id: user.id, sort: state.sort, excluded_rooms: state.excludedRooms, location: state.location || null, updated_at: new Date().toISOString() };
+    let res = await sb.from("user_settings").upsert(row);
+    // if 06_location.sql hasn't been run yet, save everything except the location
+    if (res.error && /location/i.test(res.error.message || "")) { delete row.location; res = await sb.from("user_settings").upsert(row); }
+    return res;
   }
   if (op.k === "mark") return sb.rpc("party_mark", { p_badge: op.badge, p_earned: op.earned, p_users: op.users });
   if (op.k === "pin") return sb.rpc("party_pin", { p_badge: op.badge, p_pinned: op.pinned });
@@ -148,7 +151,7 @@ async function syncSettings() {
 async function loadAccount() {
   const [prog, sets, prof] = await Promise.all([
     sb.from("badge_progress").select("badge_id, earned_at, pinned, note"),
-    sb.from("user_settings").select("sort, excluded_rooms").maybeSingle(),
+    sb.from("user_settings").select("*").maybeSingle(),
     sb.from("profiles").select("display_name, avatar_url, color").eq("id", user.id).maybeSingle(),
   ]);
   if (prog.error) {
@@ -164,7 +167,7 @@ async function loadAccount() {
     if (r.pinned) next.pinned[r.badge_id] = true;
     if (r.note) next.notes[r.badge_id] = r.note;
   }
-  if (sets.data) { next.sort = sets.data.sort; next.excludedRooms = sets.data.excluded_rooms || []; }
+  if (sets.data) { next.sort = sets.data.sort; next.excludedRooms = sets.data.excluded_rooms || []; next.location = sets.data.location || null; }
 
   const guest = loadState(STORE_KEY);
   const changed = new Set();
@@ -172,7 +175,7 @@ async function loadAccount() {
   for (const id of Object.keys(guest.pinned)) if (!next.pinned[id]) { next.pinned[id] = true; changed.add(id); }
   for (const [id, n] of Object.entries(guest.notes)) if (!next.notes[id]) { next.notes[id] = n; changed.add(id); }
   const hadSettings = !!sets.data;
-  if (!hadSettings) { next.sort = guest.sort || next.sort; next.excludedRooms = guest.excludedRooms || []; }
+  if (!hadSettings) { next.sort = guest.sort || next.sort; next.excludedRooms = guest.excludedRooms || []; next.location = guest.location || null; }
 
   // changes made with no signal that haven't been sent yet win over what the server has
   const local = state;
@@ -182,7 +185,7 @@ async function loadAccount() {
         if (local[f][op.id]) next[f][op.id] = local[f][op.id]; else delete next[f][op.id];
       }
     }
-    if (op.k === "settings") { next.sort = local.sort; next.excludedRooms = local.excludedRooms; }
+    if (op.k === "settings") { next.sort = local.sort; next.excludedRooms = local.excludedRooms; next.location = local.location; }
   }
   next.profile = profile;
 
@@ -631,7 +634,32 @@ function renderControls() {
   renderRoomChips();
 }
 
+// Which location matches the rooms you've hidden? (so we don't need to store it separately)
+function missingRooms(loc) {
+  return allRooms().filter((r) => !loc.rooms.includes(r));
+}
+function currentLocation() {
+  const loc = locations.find((l) => l.name === state.location);
+  if (!loc) return null;
+  // if you've changed the rooms by hand since picking, it's "custom" now
+  return missingRooms(loc).sort().join("|") === [...state.excludedRooms].sort().join("|") ? loc : null;
+}
+function renderLocations() {
+  const sel = $("locationSel");
+  if (!sel) return;
+  const cur = currentLocation();
+  const byCountry = {};
+  for (const l of locations) (byCountry[l.country] ||= []).push(l);
+  sel.innerHTML = `<option value="">${state.excludedRooms.length && !cur ? "Custom rooms" : "Not set (show all rooms)"}</option>` +
+    Object.entries(byCountry).map(([c, ls]) => `<optgroup label="${esc(c)}">${ls.map((l) =>
+      `<option value="${esc(l.name)}" ${cur?.name === l.name ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</optgroup>`).join("");
+  $("roomsSummary").textContent = cur
+    ? `My Activate: ${cur.name}`
+    : state.excludedRooms.length ? `Hiding ${state.excludedRooms.length} room${state.excludedRooms.length === 1 ? "" : "s"}` : "My Activate location and rooms";
+}
+
 function renderRoomChips() {
+  renderLocations();
   $("roomList").innerHTML = allRooms().map((r) =>
     `<button class="chip ${state.excludedRooms.includes(r) ? "off" : ""}" data-room="${esc(r)}">${esc(r)}</button>`
   ).join("");
@@ -875,6 +903,14 @@ document.addEventListener("input", (e) => {
   }
 });
 
+$("locationSel").addEventListener("change", (e) => {
+  const loc = locations.find((l) => l.name === e.target.value);
+  state.excludedRooms = loc ? missingRooms(loc) : [];
+  state.location = loc ? loc.name : null;
+  saveState(); renderRoomChips(); render(); syncSettings();
+  if (loc) toast(`Showing badges for ${loc.name}.`);
+});
+
 $("search").addEventListener("input", (e) => { ui.search = e.target.value; renderList(); });
 $("room").addEventListener("change", (e) => { ui.room = e.target.value; renderList(); });
 $("difficulty").addEventListener("change", (e) => { ui.difficulty = e.target.value; renderList(); });
@@ -884,6 +920,8 @@ $("sort").addEventListener("change", (e) => { ui.sort = state.sort = e.target.va
 // ---------- start ----------
 renderAccount();
 if (sb) sb.auth.onAuthStateChange((_event, session) => { setTimeout(() => onAuth(session), 0); });
+
+fetch("data/locations.json").then((r) => r.json()).then((d) => { locations = d.locations; if (badges.length) renderLocations(); }).catch(() => {});
 
 fetch("data/badges.json")
   .then((r) => r.json())

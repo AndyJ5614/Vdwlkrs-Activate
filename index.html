@@ -49,8 +49,12 @@
         <button data-v="remaining" class="on">Remaining</button>
         <button data-v="earned">Earned</button>
       </div>
-      <details class="rooms">
-        <summary>Rooms we don't have (tap to hide them)</summary>
+      <details class="rooms" id="roomsBox">
+        <summary id="roomsSummary">My Activate location and rooms</summary>
+        <label class="field loc-field">My Activate
+          <select id="locationSel" aria-label="My Activate location"></select>
+        </label>
+        <div class="muted small loc-help">Picking your location hides badges for rooms it doesn't have. You can also tap rooms below to hide or show them yourself.</div>
         <div class="room-list" id="roomList"></div>
       </details>
     </section>

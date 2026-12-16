@@ -1,0 +1,1678 @@
+{
+ "source": "Activate Master Document, Locations sheet",
+ "locations": [
+  {
+   "name": "Altamonte Springs (Altamonte Mall)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Atlanta (Alpharetta)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Atlanta (Buckhead)",
+   "country": "United States",
+   "rooms": [
+    "Climb",
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Aurora",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Austin (Domain)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Baltimore (White Marsh)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Birmingham",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Bloomington (Mall of America)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Boston (Burlington)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Boston (South Bay)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Charlotte",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Chicago (Naperville)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Chicago (Oak Brook)",
+   "country": "United States",
+   "rooms": [
+    "Arena",
+    "Climb",
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Chicago (River North)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Cincinnati (Oakley)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Cleveland (Strongsville)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Columbus (Polaris)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Culver City",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Dallas-Fort Worth (Plano)",
+   "country": "United States",
+   "rooms": [
+    "Arena",
+    "Climb",
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Push",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Dallas-Fort Worth (Southlake)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Dallas-Fort Worth (University Park)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Detroit (Utica)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Dublin (Hacienda Crossings)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "East Rutherford (American Dream)",
+   "country": "United States",
+   "rooms": [
+    "Climb",
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Push",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Houston (Baybrook)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Houston (Katy)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Houston (The Woodlands)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Indianapolis (Fishers)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Jacksonville",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Kansas City (Overland Park)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Las Vegas (Town Square)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Lexington",
+   "country": "United States",
+   "rooms": [
+    "Arena",
+    "Climb",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Push",
+    "Trench"
+   ]
+  },
+  {
+   "name": "Louisville",
+   "country": "United States",
+   "rooms": [
+    "Arena",
+    "Climb",
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Pipes",
+    "Push",
+    "Scan"
+   ]
+  },
+  {
+   "name": "Manhattan (Union Square)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "New Jersey (Cherry Hill)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "New Jersey (Woodbridge)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "New York (Roosevelt Field)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Orlando (Pointe Orlando)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Oxnard",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Pembroke Pines",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Raleigh",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Roseville",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Sacramento (Roseville)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Salt Lake City (Taylorsville)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "San Francisco (Stonestown)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Photo Room",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Scottsdale (Paradise Valley)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Seattle (Tukwila)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "St. Louis (Brentwood)",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Sterling",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Photo Room",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Tustin",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Westminster",
+   "country": "United States",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Melbourne (Highpoint)",
+   "country": "Australia",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Brossard",
+   "country": "Canada",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Burlington",
+   "country": "Canada",
+   "rooms": [
+    "Climb",
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Calgary (North)",
+   "country": "Canada",
+   "rooms": [
+    "Climb",
+    "Control",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Calgary (South West)",
+   "country": "Canada",
+   "rooms": [
+    "Climb",
+    "Control",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Push",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Cambridge",
+   "country": "Canada",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Coquitlam",
+   "country": "Canada",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Edmonton (South)",
+   "country": "Canada",
+   "rooms": [
+    "Climb",
+    "Control",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Pipes",
+    "Push",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Edmonton (West)",
+   "country": "Canada",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Halifax",
+   "country": "Canada",
+   "rooms": [
+    "Climb",
+    "Control",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Langley",
+   "country": "Canada",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "London (Ontario)",
+   "country": "Canada",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Mississauga",
+   "country": "Canada",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Pickering",
+   "country": "Canada",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Regina",
+   "country": "Canada",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Toronto (Eglinton Town Centre)",
+   "country": "Canada",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Toronto (Stock Yards)",
+   "country": "Canada",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Winnipeg (East)",
+   "country": "Canada",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Winnipeg (West)",
+   "country": "Canada",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Copenhagen (Fields)",
+   "country": "Denmark",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Photo Room",
+    "Pipes",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Helsinki (Itis)",
+   "country": "Finland",
+   "rooms": [
+    "Control",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Val d'Europe (Imagipark)",
+   "country": "France",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Berlin (Mall of Berlin)",
+   "country": "Germany",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Fürth (Next Level Fun Park)",
+   "country": "Germany",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Wiesbaden (Lili)",
+   "country": "Germany",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Kuala Lumpur (Pavilion Bukit Jalil)",
+   "country": "Malaysia",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "CDMX (Paseo Interlomas)",
+   "country": "Mexico",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Pipes",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Guadalajara (Andares)",
+   "country": "Mexico",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Pipes",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Oslo (Bærum)",
+   "country": "Norway",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Oslo (Snøbyen)",
+   "country": "Norway",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Göteborg (Nordstan)",
+   "country": "Sweden",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Stockholm (Heron City)",
+   "country": "Sweden",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Stockholm (Mall of Scandinavia)",
+   "country": "Sweden",
+   "rooms": [
+    "Control",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Photo Room",
+    "Pipes",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Dubai (City Centre Mirdif)",
+   "country": "United Arab Emirates",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Dubai (Mall of the Emirates)",
+   "country": "United Arab Emirates",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Activate at The O2",
+   "country": "United Kingdom",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Basingstoke",
+   "country": "United Kingdom",
+   "rooms": [
+    "Control",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Dorset",
+   "country": "United Kingdom",
+   "rooms": [
+    "Control",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Leicester (Highcross)",
+   "country": "United Kingdom",
+   "rooms": [
+    "Control",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "London (Oxford Street)",
+   "country": "United Kingdom",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "London (Vauxhall)",
+   "country": "United Kingdom",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "London (White City)",
+   "country": "United Kingdom",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Maidstone (Kent)",
+   "country": "United Kingdom",
+   "rooms": [
+    "Control",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Newcastle (Metrocentre)",
+   "country": "United Kingdom",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Portals",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "Watford",
+   "country": "United Kingdom",
+   "rooms": [
+    "Control",
+    "Hide",
+    "Hoops",
+    "Mega Grid",
+    "Mega Laser",
+    "Photo Room",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  },
+  {
+   "name": "HCMC (Saigon Tourist Plaza)",
+   "country": "Vietnam",
+   "rooms": [
+    "Control",
+    "Grid",
+    "Grip",
+    "Hide",
+    "Hoops",
+    "Laser",
+    "Mega Grid",
+    "Mega Laser",
+    "Pipes",
+    "Press",
+    "Scan",
+    "Strike"
+   ]
+  }
+ ]
+}

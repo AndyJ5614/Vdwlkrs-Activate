@@ -2,7 +2,7 @@
 // Site files: try the network first (so updates show up right away), fall back to the saved copy.
 // Discord profile pictures: use the saved copy right away and update it in the background.
 
-const CACHE = "vdwlkrs-v4";
+const CACHE = "vdwlkrs-v5";
 const CORE = [
   "./",
   "index.html",
@@ -14,6 +14,7 @@ const CORE = [
   "config.js",
   "vendor/supabase.js",
   "data/badges.json",
+  "data/locations.json",
   "assets/avatars/andy.svg",
   "assets/avatars/jp.svg",
   "assets/avatars/mikey.svg",

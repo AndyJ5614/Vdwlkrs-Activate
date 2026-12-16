@@ -328,3 +328,8 @@ a.logo { color: inherit; }
 .text-in { width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 16px; min-height: 44px; }
 .text-in:focus { outline: none; border-color: var(--cyan); }
 span.ring { display: inline-block; cursor: default; }
+
+/* location picker */
+.loc-field { margin: 2px 0 6px; }
+.loc-field select { width: 100%; }
+.loc-help { margin-bottom: 10px; }
