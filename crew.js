@@ -300,7 +300,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 // ---------- start ----------
 fetch("data/badges.json")
   .then((r) => r.json())
-  .then((data) => { badges = data.badges; })
+  .then((data) => { badges = data.badges.filter((b) => !b.retired); })
   .catch(() => {})
   .finally(() => {
     if (!sb) return render();

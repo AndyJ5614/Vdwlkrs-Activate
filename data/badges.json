@@ -1,8 +1,9 @@
 {
-  "version": 1,
+  "version": 2,
   "sources": [
     "Activate Games Master Document (Sweaty Spaghetti and HaveAHydrox)",
-    "Badges sheet (table by OG Cat)"
+    "Badges sheet (table by OG Cat)",
+    "Activate Badge Tracker (activate.ryflix.ca) for newer badges"
   ],
   "badges": [
     {
@@ -80,6 +81,23 @@
       "difficulty": "Easy",
       "players": "Depends",
       "completedAs": "2, 3, 4, 5",
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
+      "id": "2-pct-relay",
+      "name": "2% Relay",
+      "desc": "Win any level of Tile Relay where during one round you only step on objective tiles",
+      "rooms": [
+        "Grid"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
       "note": null,
       "hint": null,
       "answer": null,
@@ -239,6 +257,40 @@
       "colourblind": null
     },
     {
+      "id": "arrondissements",
+      "name": "Arrondissements",
+      "desc": "Have the winner of Paris collect all pairs of one colour before collecting another colour",
+      "rooms": [
+        "Press"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
+      "id": "atlas-answers",
+      "name": "Atlas Answers",
+      "desc": "Win Globe level 7 by completing every country in alphabetical order",
+      "rooms": [
+        "Grip"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
       "id": "best-of-both-worlds",
       "name": "Best of Both Worlds",
       "desc": "Play an equal number of cooperative and competitive games for one visit",
@@ -247,6 +299,23 @@
       "difficulty": "Easy",
       "players": "N/A",
       "completedAs": "N/A",
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
+      "id": "bumper-stars",
+      "name": "Bumper Stars",
+      "desc": "Win Bumper level 1 without any tank firing twice in a row",
+      "rooms": [
+        "Control"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
       "note": null,
       "hint": null,
       "answer": null,
@@ -279,6 +348,23 @@
       "difficulty": "Easy",
       "players": "5",
       "completedAs": "5",
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
+      "id": "clocking-shots",
+      "name": "Clocking Shots",
+      "desc": "Score an average of 25 or more baskets per player in Shot Clock",
+      "rooms": [
+        "Hoops"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
       "note": null,
       "hint": null,
       "answer": null,
@@ -651,6 +737,23 @@
       "colourblind": "●"
     },
     {
+      "id": "easter-egg-relay",
+      "name": "Easter Egg Relay",
+      "desc": "Find the egg, win the level",
+      "rooms": [
+        "Hide"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": true,
+      "colourblind": null
+    },
+    {
       "id": "easter-egg-statues",
       "name": "Easter Egg Statues",
       "desc": "Find the egg, win the level",
@@ -785,6 +888,23 @@
       "colourblind": null
     },
     {
+      "id": "final-countdown",
+      "name": "Final Countdown",
+      "desc": "End Mosh Pit with the final scores of 5, 4, 3, 2, 1 in any order",
+      "rooms": [
+        "Press"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
       "id": "fire-in-the-hole",
       "name": "Fire in the Hole",
       "desc": "Complete Blast level 8 without pressing the green button until all bombs are placed",
@@ -841,7 +961,7 @@
         "Climb"
       ],
       "level": null,
-      "difficulty": null,
+      "difficulty": "Hard",
       "players": "2",
       "completedAs": "2",
       "note": null,
@@ -859,6 +979,23 @@
       "difficulty": "Hard",
       "players": "N/A",
       "completedAs": "N/A",
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
+      "id": "gridlocked",
+      "name": "Gridlocked",
+      "desc": "Win Gridlock without stepping on any green safe zone tile",
+      "rooms": [
+        "Mega Grid"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
       "note": null,
       "hint": null,
       "answer": null,
@@ -913,6 +1050,40 @@
       "colourblind": null
     },
     {
+      "id": "home-and-back-again",
+      "name": "Home and Back Again",
+      "desc": "Win Flash Mines level 4 by stepping on the green safe zone before collecting any blue tiles in every section",
+      "rooms": [
+        "Grid"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
+      "id": "joint-pain",
+      "name": "Joint Pain",
+      "desc": "Win Undercover level 1 by hitting only the corner button of every shape",
+      "rooms": [
+        "Press"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
       "id": "keener",
       "name": "Keener",
       "desc": "Be the first person to sign into each game for one visit",
@@ -921,6 +1092,40 @@
       "difficulty": "Easy",
       "players": "N/A",
       "completedAs": "N/A",
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
+      "id": "last-chance",
+      "name": "Last Chance",
+      "desc": "Win Sharpshooter level 7 by completing every section with the last bullet",
+      "rooms": [
+        "Mega Grid"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
+      "id": "layer-by-layer",
+      "name": "Layer by Layer",
+      "desc": "Win Inside Out level 4 with each screen fully scanned before starting the next one",
+      "rooms": [
+        "Scan"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
       "note": null,
       "hint": null,
       "answer": null,
@@ -1029,7 +1234,7 @@
         "Climb"
       ],
       "level": null,
-      "difficulty": null,
+      "difficulty": "Hard",
       "players": "2",
       "completedAs": "2",
       "note": null,
@@ -1066,6 +1271,23 @@
       "difficulty": "Hard",
       "players": "3",
       "completedAs": "3",
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
+      "id": "one-wall-at-a-time",
+      "name": "One Wall at a Time",
+      "desc": "Win Clockstoppers level 2 by clearing every clock on one wall before clearing a clock on another wall",
+      "rooms": [
+        "Pipes"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
       "note": null,
       "hint": null,
       "answer": null,
@@ -1188,11 +1410,11 @@
       "colourblind": null
     },
     {
-      "id": "recollection",
-      "name": "Recollection",
-      "desc": "Complete Memory level 6 without revealing a target more than twice",
+      "id": "real-collectors",
+      "name": "Real Collectors",
+      "desc": "Win Collect level 10 with every player collecting the same number of objectives",
       "rooms": [
-        "Arena"
+        "Control"
       ],
       "level": null,
       "difficulty": null,
@@ -1205,6 +1427,24 @@
       "colourblind": null
     },
     {
+      "id": "recollection",
+      "name": "Recollection",
+      "desc": "Complete Memory level 6 without revealing a target more than twice",
+      "rooms": [
+        "Arena"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
+      "note": "Not on the newer badge list, so it may have been retired. It doesn't count toward your total.",
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null,
+      "retired": true
+    },
+    {
       "id": "recollection-2-0",
       "name": "Recollection 2.0",
       "desc": "Complete Match level 8 without revealing a target more than twice",
@@ -1213,6 +1453,23 @@
       ],
       "level": null,
       "difficulty": "Very Hard",
+      "players": null,
+      "completedAs": null,
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
+      "id": "relay-runners",
+      "name": "Relay Runners",
+      "desc": "Win Runner level 5 with 5 players reaching the goal in lane order from left to right in every section",
+      "rooms": [
+        "Control"
+      ],
+      "level": null,
+      "difficulty": null,
       "players": null,
       "completedAs": null,
       "note": null,
@@ -1338,7 +1595,7 @@
         "Climb"
       ],
       "level": null,
-      "difficulty": null,
+      "difficulty": "Hard",
       "players": null,
       "completedAs": "2",
       "note": null,
@@ -1365,6 +1622,23 @@
       "colourblind": null
     },
     {
+      "id": "scan-fever",
+      "name": "Scan Fever",
+      "desc": "Win Scan Rush level 4 with every player scanning the same number of scans",
+      "rooms": [
+        "Laser"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
       "id": "scatterbrained",
       "name": "Scatterbrained",
       "desc": "Never play back to back games in a room for one visit",
@@ -1373,6 +1647,23 @@
       "difficulty": "Easy",
       "players": "N/A",
       "completedAs": "N/A",
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
+      "id": "sharpshot",
+      "name": "Sharpshot",
+      "desc": "Complete Sharpshooter level 6 by switching sides of the room for every bullet you shoot",
+      "rooms": [
+        "Mega Grid"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
       "note": null,
       "hint": null,
       "answer": null,
@@ -1475,11 +1766,12 @@
       "difficulty": null,
       "players": "5",
       "completedAs": null,
-      "note": null,
+      "note": "Not on the newer badge list, so it may have been retired. It doesn't count toward your total.",
       "hint": null,
       "answer": null,
       "spoiler": false,
-      "colourblind": null
+      "colourblind": null,
+      "retired": true
     },
     {
       "id": "sniper-shot-2-0",
@@ -1489,7 +1781,7 @@
         "Arena"
       ],
       "level": null,
-      "difficulty": null,
+      "difficulty": "Hard",
       "players": "5",
       "completedAs": null,
       "note": null,
@@ -1507,6 +1799,23 @@
       "difficulty": "Easy",
       "players": "N/A",
       "completedAs": "N/A",
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
+      "id": "sold-out-crowd",
+      "name": "Sold Out Crowd",
+      "desc": "Get every pit tile lit up in Colosseum",
+      "rooms": [
+        "Grid"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
       "note": null,
       "hint": null,
       "answer": null,
@@ -1532,9 +1841,11 @@
       "id": "steady-stream",
       "name": "Steady Stream",
       "desc": "Complete Photon Rush level 6 while pushing the button every second",
-      "rooms": [],
+      "rooms": [
+        "Push"
+      ],
       "level": null,
-      "difficulty": null,
+      "difficulty": "Hard",
       "players": "2",
       "completedAs": null,
       "note": null,
@@ -1638,6 +1949,23 @@
       "colourblind": null
     },
     {
+      "id": "tic-tac-toe",
+      "name": "Tic-Tac-Toe",
+      "desc": "Win Spellinator level 2 using only words that contain an O or an X",
+      "rooms": [
+        "Hide"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
       "id": "tiptoeing",
       "name": "Tiptoeing",
       "desc": "Complete Zones level 5 without stepping on any wrong colours",
@@ -1648,6 +1976,23 @@
       "difficulty": "Medium",
       "players": "2",
       "completedAs": "2",
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
+      "id": "top-half",
+      "name": "Top Half",
+      "desc": "Finish the game 100 where every player has more than 50 points left",
+      "rooms": [
+        "Mega Grid"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
       "note": null,
       "hint": null,
       "answer": null,
@@ -1698,6 +2043,23 @@
       "level": null,
       "difficulty": "Very Hard",
       "players": "5",
+      "completedAs": null,
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
+      "id": "tri-fecta",
+      "name": "Tri-Fecta",
+      "desc": "Win any level in Mines while hitting 3 different multi-hit targets with a single mine",
+      "rooms": [
+        "Press"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
       "completedAs": null,
       "note": null,
       "hint": null,
@@ -1908,6 +2270,23 @@
       "colourblind": null
     },
     {
+      "id": "vegetable-farmer",
+      "name": "Vegetable Farmer",
+      "desc": "Win Loop level 6 while grabbing only vegetables",
+      "rooms": [
+        "Grip"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
       "id": "win-loss",
       "name": "Win/Loss",
       "desc": "Win twice as many games as you lose in one visit",
@@ -1916,6 +2295,40 @@
       "difficulty": "Easy",
       "players": "N/A",
       "completedAs": "N/A",
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
+      "id": "wrong-game",
+      "name": "Wrong Game",
+      "desc": "Win Globe level 8 without touching the red floor",
+      "rooms": [
+        "Grip"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
+      "note": null,
+      "hint": null,
+      "answer": null,
+      "spoiler": false,
+      "colourblind": null
+    },
+    {
+      "id": "wrong-way",
+      "name": "Wrong Way",
+      "desc": "Win Traverse level 2 while completing the holds on the first section in reverse order",
+      "rooms": [
+        "Grip"
+      ],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
       "note": null,
       "hint": null,
       "answer": null,

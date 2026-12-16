@@ -638,7 +638,7 @@ function renderRoomChips() {
 }
 
 function renderProgress() {
-  const avail = badges.filter(isAvailable);
+  const avail = badges.filter((b) => isAvailable(b) && !b.retired);
   const earned = avail.filter((b) => isDone(b.id)).length;
   const total = avail.length;
   $("count").innerHTML = `${earned} <span>/ ${total} badges${party ? " · whole party" : ""}</span>`;
@@ -684,6 +684,7 @@ function badgeHTML(b) {
     ...b.rooms.map((r) => `<span class="tag">${esc(r)}</span>`),
     b.players && b.players !== "N/A" ? `<span class="tag">👥 ${esc(b.players)}${/^\d+$/.test(b.players) ? "p" : ""}</span>` : "",
     b.spoiler ? `<span class="tag">🥚 Secret</span>` : "",
+    b.retired ? `<span class="tag">Maybe retired</span>` : "",
   ].join("");
 
   let details = "";
