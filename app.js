@@ -171,7 +171,7 @@ function toast(msg) {
 // ---------- party mode ----------
 const PALETTE = ["#ff4fd8", "#4d8dff", "#3dff8f", "#ff9a3c", "#22e6ff", "#b26bff", "#ffe14d", "#ff4d5e", "#ffffff"];
 const PARTY_HOURS = [[1, "1 hour"], [2, "2 hours"], [3, "3 hours"], [4, "4 hours"], [6, "6 hours"], [8, "8 hours"], [12, "12 hours"], [24, "24 hours"], [0, "No auto end"]];
-let party = null;     // { id, code, hostId, expiresAt, members: [...], has: {badge: Set(userIds)}, partyMade: {badge: Set} }
+let party = null;     // { id, code, hostId, expiresAt, members, has: {badge: Set(userIds)}, partyMade: {badge: Set}, pins: {badge: userId} }
 let invites = [];
 const partyUI = { sizeFilter: true, size: null };
 let liveChannel = null;
@@ -214,6 +214,7 @@ async function refreshParty() {
     id: data.party.id, code: data.party.code, hostId: data.party.host_id, expiresAt: data.party.expires_at,
     members: data.members.map((m, i) => ({ ...m, color: memberColor(m, i) })),
     has, partyMade,
+    pins: Object.fromEntries((data.pins || []).map((x) => [x.b, x.by])),
   };
   // keep my own personal list in step with what the party checked for me
   for (const b of badges) {
@@ -229,13 +230,27 @@ async function refreshParty() {
 function startLive() {
   if (!sb || liveChannel) return;
   liveChannel = sb.channel("vdwlkrs-live");
-  for (const table of ["badge_progress", "party_members", "parties", "party_invites"]) {
+  for (const table of ["badge_progress", "party_members", "parties", "party_invites", "party_pins"]) {
     liveChannel.on("postgres_changes", { event: "*", schema: "public", table }, refreshSoon);
   }
   liveChannel.subscribe();
 }
 function stopLive() {
   if (liveChannel) { sb.removeChannel(liveChannel); liveChannel = null; }
+}
+
+// In a party the star is shared with everyone; otherwise it's your own pin.
+const isPinned = (id) => (party ? !!party.pins[id] : !!state.pinned[id]);
+function pinColor(id) {
+  if (!party || !party.pins[id]) return null;
+  return party.members.find((m) => m.id === party.pins[id])?.color || "var(--orange)";
+}
+
+async function partyPin(id) {
+  const on = !party.pins[id];
+  if (on) party.pins[id] = user.id; else delete party.pins[id];
+  renderList();
+  try { await rpc("party_pin", { p_badge: id, p_pinned: on }); } finally { await refreshParty(); }
 }
 
 const isComplete = (id) => !!party && party.members.length > 0 && (party.has[id]?.size || 0) >= party.members.length;
@@ -516,7 +531,9 @@ function ringsHTML(b) {
 
 function badgeHTML(b) {
   const earned = isDone(b.id);
-  const pinned = !!state.pinned[b.id];
+  const pinned = isPinned(b.id);
+  const pinBy = pinColor(b.id);
+  const pinner = party && party.pins[b.id] ? party.members.find((m) => m.id === party.pins[b.id]) : null;
   const open = ui.open.has(b.id);
   const tags = [
     b.difficulty ? `<span class="tag diff">${esc(b.difficulty)}</span>` : `<span class="tag">Unrated</span>`,
@@ -555,7 +572,9 @@ function badgeHTML(b) {
           <div class="badge-name">${esc(b.name)}</div>
           <div class="tags">${tags}</div>
         </div>
-        <button class="pin" data-pin="${b.id}" aria-label="Pin ${esc(b.name)}">★</button>
+        <button class="pin" data-pin="${b.id}" ${pinBy ? `style="--pin:${esc(pinBy)}"` : ""}
+          title="${party ? (pinner ? `Pinned for the party by ${esc(pinner.name || "a player")}` : "Pin for the whole party") : "Pin to the top"}"
+          aria-label="${pinned ? "Unpin" : "Pin"} ${esc(b.name)}">★</button>
       </div>
       ${ringsHTML(b)}
       ${details}
@@ -581,7 +600,7 @@ function filtered() {
     difficulty: (a, b) => diffRank(a.difficulty) - diffRank(b.difficulty) || by.name(a, b),
     players: (a, b) => playerRank(a.players) - playerRank(b.players) || by.name(a, b),
   };
-  return list.sort((a, b) => (state.pinned[b.id] ? 1 : 0) - (state.pinned[a.id] ? 1 : 0) || by[ui.sort](a, b));
+  return list.sort((a, b) => (isPinned(b.id) ? 1 : 0) - (isPinned(a.id) ? 1 : 0) || by[ui.sort](a, b));
 }
 
 function renderList() {
@@ -633,6 +652,7 @@ document.addEventListener("click", (e) => {
     saveState(); render(); syncBadge(id, true);
   } else if (t.dataset.pin) {
     const id = t.dataset.pin;
+    if (party) return partyPin(id);
     if (state.pinned[id]) delete state.pinned[id]; else state.pinned[id] = true;
     saveState(); renderList(); syncBadge(id);
   } else if (t.dataset.toggle) {

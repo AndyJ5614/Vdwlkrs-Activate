@@ -287,3 +287,6 @@ footer { color: var(--muted); font-size: 0.8rem; text-align: center; margin-top:
 .people { display: grid; gap: 8px; max-height: 50vh; overflow: auto; }
 .person { display: flex; align-items: center; gap: 10px; }
 .person > span:not(.av) { flex: 1; font-weight: 600; }
+
+/* party pins glow in the color of whoever pinned them */
+.badge.pinned .pin[style] { color: var(--pin); text-shadow: 0 0 10px var(--pin); }
