@@ -423,3 +423,13 @@ span.ring { display: inline-block; cursor: default; }
 
 .reco-loc { margin-bottom: 8px; line-height: 1.5; }
 .reco-loc b { color: var(--text); }
+
+.reco-main[role="button"] { cursor: pointer; }
+.reco-more { color: var(--cyan); white-space: nowrap; }
+.reco-item .details { display: block; grid-column: 1 / -1; padding: 8px 0 2px; border-top: 1px solid var(--line); margin-top: 6px; }
+.reco-item.open { background: var(--panel); }
+
+.mini-av { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; }
+.mini-av small { font-size: 0.62rem; color: var(--muted); font-weight: 700; max-width: 52px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini.me .mini-av small { color: var(--ring); }
+.mini.me { padding-right: 10px; margin-right: 2px; border-right: 1px solid var(--line); }

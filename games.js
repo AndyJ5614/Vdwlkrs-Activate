@@ -77,6 +77,12 @@ function beatenAt(snapshot, locId) {
   return set;
 }
 
+// you first, then everyone else
+function peopleOrMe(others) {
+  const me = crew.find((m) => m.id === user.id) || { id: user.id, name: "You", color: PALETTE[0] };
+  return [me, ...others];
+}
+
 // ---------- render ----------
 function render() {
   const root = $("gamesRoot");
@@ -150,7 +156,7 @@ function render() {
         <div class="party-filter" style="border-top:0;padding:4px 0">
           <label class="switch"><input type="checkbox" id="compareToggle" ${ui.compare ? "checked" : ""}><span></span></label>
           <span>Compare with crew</span>
-          <span class="compare-avs">${others.slice(0, 6).map((m) => avatarHTML(m, "xs")).join("")}</span>
+          <span class="compare-avs">${peopleOrMe(others).slice(0, 7).map((m) => avatarHTML(m, "xs")).join("")}</span>
         </div>` : ""}
     </section>
 
@@ -176,12 +182,16 @@ function render() {
                   <span class="pips">${[...Array(g.levels).keys()].map((i) => `<i class="${myBeat.has(`${g.id}:${i}`) ? "on" : ""}"></i>`).join("")}</span>
                   <span class="game-count">${d}/${g.levels}</span>
                 </button>
-                ${ui.compare ? `<div class="game-crew">${peopleBeat.slice(1).map((p) => `<span class="mini" style="--ring:${esc(p.color)}">${avatarHTML(p, "xs")}<b>${gameDone(g, p.set)}</b></span>`).join("")}</div>` : ""}
+                ${ui.compare ? `<div class="game-crew">${peopleBeat.map((p, i) => `
+                  <span class="mini ${i === 0 ? "me" : ""}" style="--ring:${esc(p.color)}">
+                    <span class="mini-av">${avatarHTML(p, "xs")}<small>${i === 0 ? "You" : esc((p.name || "").slice(0, 8))}</small></span>
+                    <b>${gameDone(g, p.set)}</b>
+                  </span>`).join("")}</div>` : ""}
                 ${open ? `
                   <div class="levels">
                     ${[...Array(g.levels).keys()].map((i) => {
                       const score = myBeat.get(`${g.id}:${i}`);
-                      const who = peopleBeat.slice(1).filter((p) => p.set.has(`${g.id}:${i}`));
+                      const who = peopleBeat.slice(1).filter((p) => p.set.has(`${g.id}:${i}`));   // you're shown by the score on the left
                       return `<div class="level ${score != null ? "on" : ""}">
                         <span class="lv">${g.comp ? "Match" : "Level " + (i + 1)}</span>
                         <span class="lv-score">${score != null ? "Best " + fmt(score) : "Not beaten"}</span>

@@ -411,17 +411,21 @@ function recoItemHTML(x, compact) {
     x.ahead?.length ? x.ahead.map((a) => `${name(a.id)} can play up to Lv ${a.upTo}`).join(" · ") : "",
   ].filter(Boolean).join(" · ");
   const diff = x.difficulty ? `<span class="tag diff ${diffClass(x.difficulty)}">${esc(x.difficulty)}</span>` : "";
+  const b = x.kind === "badge" ? badges.find((y) => y.id === x.badgeId) : null;
+  const open = !compact && b && ui.open.has(b.id);
+  const tapAttr = b ? (compact ? `data-reco-go="${b.id}"` : `data-reco-open="${b.id}"`) : "";
   return `
-    <div class="reco-item ${x.kind} ${x.locked ? "locked" : ""}">
-      <div class="reco-main">
+    <div class="reco-item ${x.kind} ${x.locked ? "locked" : ""} ${open ? "open" : ""}" id="${b && !compact ? "reco-" + b.id : ""}">
+      <div class="reco-main" ${tapAttr} ${b ? `role="button" tabindex="0"` : ""}>
         <div class="reco-title">${pinner ? `<span class="reco-pin" style="color:${esc(pinner.color)}">★</span> ` : ""}${esc(x.title)}${x.kind === "level" ? ` <span class="reco-lv">Lv ${x.level}</span>` : ""} ${compact ? "" : diff}</div>
-        <div class="reco-where muted small">${esc(x.where || "")}</div>
+        <div class="reco-where muted small">${esc(x.where || "")}${b && !compact ? ` · <span class="reco-more">${open ? "hide details ▴" : "how to get it ▾"}</span>` : ""}</div>
         ${notes && !compact ? `<div class="reco-note small">${notes}</div>` : ""}
       </div>
       <div class="reco-need" title="Still needs it">
         ${needAv.slice(0, compact ? 4 : 6).map((m) => avatarHTML(m, "xs")).join("")}
         <span class="ring-count">${x.need.length}/${people.length}</span>
       </div>
+      ${open ? badgeDetailsHTML(b) : ""}
       ${x.kind === "badge" && !compact ? `
         <div class="reco-actions">
           <button class="pin ${x.pinnedBy ? "on" : ""}" data-pin="${x.badgeId}" aria-label="Pin for party">★</button>
@@ -436,7 +440,7 @@ function recoWhereHTML(r) {
   const lines = [];
   if (r.locationName) lines.push(`📍 Picks for <b>${esc(r.locationName)}</b>${state.location ? "" : ` · <a href="#roomsBox" data-open-rooms="1">set your location</a>`}`);
   if (r.fallbackFrom) lines.push(`Nobody has synced at ${esc(r.fallbackFrom)} yet, so these use ${esc(r.locationName)}'s games. Sync from Activate after playing there.`);
-  if (r.newHere.length) lines.push(`${r.newHere.map(nm).join(", ")} ${r.newHere.length === 1 ? "hasn't" : "haven't"} played here yet, so they start at level 1.`);
+  if (r.newHere?.length) lines.push(`${r.newHere.map(nm).join(", ")} ${r.newHere.length === 1 ? "hasn't" : "haven't"} played here yet, so they start at level 1.`);
   return lines.length ? `<div class="muted small reco-loc">${lines.join("<br>")}</div>` : "";
 }
 
@@ -892,6 +896,31 @@ function renderProgress() {
     : `<span class="trophy t-platinum">Platinum!</span> 💎`;
 }
 
+// How to get a badge: description, notes, players, and hint/answer behind tap-to-reveal
+function badgeDetailsHTML(b, extra = "") {
+  const meta = [
+    b.level ? `Game/level: ${esc(b.level)}` : "",
+    b.rooms?.length ? `Room: ${b.rooms.map(esc).join(", ")}` : "",
+    b.players && b.players !== "N/A" ? `Players: ${esc(b.players)}` : "",
+    b.completedAs && b.completedAs !== "N/A" ? `Done before with: ${esc(b.completedAs)} players` : "",
+  ].filter(Boolean).join(" · ");
+  const spoil = (label, text, key) => text ? `
+    <div class="spoiler ${ui.shown.has(key) ? "shown" : ""}">
+      <button data-reveal="${key}">Tap to show ${label.toLowerCase()}</button>
+      <div class="hidden-text"><div class="label">${label}</div>${linkify(text)}</div>
+    </div>` : "";
+  return `
+    <div class="details">
+      <p>${esc(b.desc)}</p>
+      ${b.note ? `<p class="meta">Note: ${esc(b.note)}</p>` : ""}
+      ${meta ? `<p class="meta">${meta}</p>` : ""}
+      ${extra}
+      ${spoil("Hint", b.hint, b.id + ":hint")}
+      ${spoil("Answer", b.answer, b.id + ":answer")}
+      <textarea class="note" data-note="${b.id}" rows="1" placeholder="Your notes…">${esc(state.notes[b.id] || "")}</textarea>
+    </div>`;
+}
+
 function ringsHTML(b) {
   if (!party) return "";
   const have = party.has[b.id] || new Set();
@@ -918,27 +947,7 @@ function badgeHTML(b) {
     b.retired ? `<span class="tag">Maybe retired</span>` : "",
   ].join("");
 
-  let details = "";
-  if (open) {
-    const meta = [
-      b.level ? `Game/level: ${esc(b.level)}` : "",
-      b.completedAs && b.completedAs !== "N/A" ? `Done before with: ${esc(b.completedAs)} players` : "",
-    ].filter(Boolean).join(" · ");
-    const spoil = (label, text, key) => text ? `
-      <div class="spoiler ${ui.shown.has(key) ? "shown" : ""}">
-        <button data-reveal="${key}">Tap to show ${label.toLowerCase()}</button>
-        <div class="hidden-text"><div class="label">${label}</div>${linkify(text)}</div>
-      </div>` : "";
-    details = `
-      <div class="details">
-        <p>${esc(b.desc)}</p>
-        ${b.note ? `<p class="meta">Note: ${esc(b.note)}</p>` : ""}
-        ${meta ? `<p class="meta">${meta}</p>` : ""}
-        ${spoil("Hint", b.hint, b.id + ":hint")}
-        ${spoil("Answer", b.answer, b.id + ":answer")}
-        <textarea class="note" data-note="${b.id}" rows="1" placeholder="Your notes…">${esc(state.notes[b.id] || "")}</textarea>
-      </div>`;
-  }
+  const details = open ? badgeDetailsHTML(b) : "";
 
   return `
     <div class="badge ${diffClass(b.difficulty)} ${earned ? "earned" : ""} ${pinned ? "pinned" : ""} ${open ? "open" : ""}" data-id="${b.id}">
@@ -1026,6 +1035,15 @@ document.addEventListener("click", (e) => {
   }
 
   if (e.target.closest("[data-open-rooms]")) { e.preventDefault(); $("roomsBox").open = true; $("roomsBox").scrollIntoView({ behavior: "smooth" }); return; }
+  const ro = e.target.closest("[data-reco-open]");
+  if (ro) { const id = ro.dataset.recoOpen; ui.open.has(id) ? ui.open.delete(id) : ui.open.add(id); renderList(); return; }
+  const rg = e.target.closest("[data-reco-go]");
+  if (rg) {
+    const id = rg.dataset.recoGo;
+    reco.full = true; ui.open.add(id); renderList();
+    document.getElementById("reco-" + id)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
   const rm = e.target.closest("[data-reco]");
   if (rm) { reco.mode = rm.dataset.reco; renderParty(); renderList(); return; }
   const rf = e.target.closest("[data-reco-full]");
