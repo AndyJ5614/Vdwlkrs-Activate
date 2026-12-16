@@ -2,6 +2,7 @@
 // Logged out: progress saves on this device. Logged in with Discord: progress saves to your account.
 // vendor/supabase.js is a copy of @supabase/supabase-js (v2.120.1), loaded before this file.
 import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
+import { recommend } from "./reco.js";
 
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
@@ -277,6 +278,8 @@ const PARTY_HOURS = [[1, "1 hour"], [2, "2 hours"], [3, "3 hours"], [4, "4 hours
 let party = null;     // { id, code, hostId, expiresAt, members, has: {badge: Set(userIds)}, partyMade: {badge: Set}, pins: {badge: userId} }
 let invites = [];
 const partyUI = { sizeFilter: true, size: null };
+// "Recommended" in party mode
+const reco = { mode: "levels", full: false, data: null, membersKey: "", loadedAt: 0 };
 let liveChannel = null;
 let refreshTimer = null;
 
@@ -358,6 +361,7 @@ async function refreshParty() {
   const wasIn = !!party;
   if (!data) {
     party = null;
+    reco.full = false; reco.data = null; reco.membersKey = "";
     const inv = await sb.rpc("my_invites");
     invites = inv.data || [];
     if (wasIn) { await loadAccount(); toast("You're out of the party. Back to your own list."); }
@@ -368,8 +372,107 @@ async function refreshParty() {
   party = buildParty(data);
   // keep my own personal list in step with what the party checked for me
   syncMineFromParty();
+  loadPartyLevels();
   invites = [];
   renderParty(); render();
+}
+
+// Everyone's synced levels (for Recommended). Only reloads when people join/leave, or every 5 minutes.
+async function loadPartyLevels(force = false) {
+  if (!party) return;
+  const key = party.id + ":" + party.members.map((m) => m.id).sort().join(",");
+  const cacheKey = `${STORE_KEY}:partylevels:${user.id}`;
+  if (!reco.data) { try { const c = JSON.parse(localStorage.getItem(cacheKey) || "null"); if (c?.key === key) reco.data = c.data; } catch {} }
+  if (!force && key === reco.membersKey && Date.now() - reco.loadedAt < 5 * 60 * 1000) return;
+  reco.membersKey = key;
+  reco.loadedAt = Date.now();
+  const { data, error } = await sb.rpc("party_activate").then((r) => r, (e) => ({ error: e }));
+  if (error) return;   // offline or 09 SQL not run yet: keep what we have
+  reco.data = data || [];
+  try { localStorage.setItem(cacheKey, JSON.stringify({ key, data: reco.data })); } catch {}
+  renderParty(); renderList();
+}
+
+function partyRecs() {
+  if (!party) return null;
+  return recommend(party, reco.data || [], {
+    badges, size: partySize(), excludedRooms: state.excludedRooms, fitsSize, mode: reco.mode,
+  });
+}
+
+function recoItemHTML(x, compact) {
+  const people = party.members;
+  const needAv = x.need.map((id) => people.find((m) => m.id === id)).filter(Boolean);
+  const name = (id) => esc(people.find((m) => m.id === id)?.name || "Someone");
+  const pinner = x.pinnedBy ? people.find((m) => m.id === x.pinnedBy) : null;
+  const notes = [
+    x.locked ? `🔒 Not unlocked for everyone yet` : "",
+    x.ahead?.length ? x.ahead.map((a) => `${name(a.id)} can play up to Lv ${a.upTo}`).join(" · ") : "",
+  ].filter(Boolean).join(" · ");
+  const diff = x.difficulty ? `<span class="tag diff ${diffClass(x.difficulty)}">${esc(x.difficulty)}</span>` : "";
+  return `
+    <div class="reco-item ${x.kind} ${x.locked ? "locked" : ""}">
+      <div class="reco-main">
+        <div class="reco-title">${pinner ? `<span class="reco-pin" style="color:${esc(pinner.color)}">★</span> ` : ""}${esc(x.title)}${x.kind === "level" ? ` <span class="reco-lv">Lv ${x.level}</span>` : ""} ${compact ? "" : diff}</div>
+        <div class="reco-where muted small">${esc(x.where || "")}</div>
+        ${notes && !compact ? `<div class="reco-note small">${notes}</div>` : ""}
+      </div>
+      <div class="reco-need" title="Still needs it">
+        ${needAv.slice(0, compact ? 4 : 6).map((m) => avatarHTML(m, "xs")).join("")}
+        <span class="ring-count">${x.need.length}/${people.length}</span>
+      </div>
+      ${x.kind === "badge" && !compact ? `
+        <div class="reco-actions">
+          <button class="pin ${x.pinnedBy ? "on" : ""}" data-pin="${x.badgeId}" aria-label="Pin for party">★</button>
+          <button class="btn sm" data-check="${x.badgeId}">✓ Got it</button>
+        </div>` : ""}
+    </div>`;
+}
+
+function recoCardHTML() {
+  const r = partyRecs();
+  if (!r) return "";
+  const items = [...r.pinned, ...r.list];
+  const noData = !r.hasLevels;
+  return `
+    <div class="reco-card" id="recoCard">
+      <div class="reco-head">
+        <div class="party-title" style="margin:0">⭐ Recommended</div>
+        <div class="seg reco-seg">
+          <button data-reco="levels" class="${reco.mode === "levels" ? "on" : ""}">New levels</button>
+          <button data-reco="badges" class="${reco.mode === "badges" ? "on" : ""}">Easy badges</button>
+        </div>
+      </div>
+      ${r.missingData.length ? `<div class="muted small reco-warn">${r.missingData.map((id) => esc(party.members.find((m) => m.id === id)?.name || "Someone")).join(", ")} ${r.missingData.length === 1 ? "hasn't" : "haven't"} synced from Activate yet, so their levels aren't counted.</div>` : ""}
+      ${noData && reco.mode === "levels"
+        ? `<div class="muted small">Level picks need Sync from Activate. Tap your name, then ⟳ Sync from Activate.</div>`
+        : items.length
+          ? items.slice(0, 3).map((x) => recoItemHTML(x, true)).join("")
+          : `<div class="muted small">Nothing to suggest right now. Nice!</div>`}
+      ${items.length > 3 || r.pinned.length ? `<button class="btn sm reco-all" data-reco-full="1">See all ${items.length}</button>` : ""}
+    </div>`;
+}
+
+function recoFullHTML() {
+  const r = partyRecs();
+  const items = [...r.pinned, ...r.list];
+  return `
+    <div class="reco-full">
+      <div class="reco-full-head">
+        <button class="btn sm ghost" data-reco-full="0">← Back to badges</button>
+        <div class="seg reco-seg">
+          <button data-reco="levels" class="${reco.mode === "levels" ? "on" : ""}">New levels</button>
+          <button data-reco="badges" class="${reco.mode === "badges" ? "on" : ""}">Easy badges</button>
+        </div>
+      </div>
+      <p class="muted small">${reco.mode === "levels"
+        ? "Levels the party can play now (up to what everyone has unlocked), with the most people who haven't beaten them first."
+        : "Badges the party still needs that fit your party size and are unlocked for everyone, easiest first."}
+        Party pins are always on top.</p>
+      ${r.pinned.length ? `<div class="reco-group">Pinned for the party</div>${r.pinned.map((x) => recoItemHTML(x, false)).join("")}` : ""}
+      ${r.pinned.length && r.list.length ? `<div class="reco-group">${reco.mode === "levels" ? "New levels" : "Easy badges"}</div>` : ""}
+      ${r.list.slice(0, 40).map((x) => recoItemHTML(x, false)).join("") || `<div class="empty">${!r.hasLevels ? "Sync from Activate to get level picks." : "Nothing to suggest right now."}</div>`}
+    </div>`;
 }
 
 function startLive() {
@@ -503,6 +606,7 @@ function renderParty() {
         <select id="sizeSel" aria-label="Party size">${[1, 2, 3, 4, 5, 6].map((k) => `<option value="${k}" ${k === n ? "selected" : ""}>${k}</option>`).join("")}</select>
         <span>players</span>
       </div>
+      ${recoCardHTML()}
       <div class="party-bottom">
         <button class="btn ghost sm" data-act="leave">Leave party</button>
         ${amHost ? `<button class="btn danger sm" data-act="end">End party</button>` : ""}
@@ -866,12 +970,21 @@ function filtered() {
 }
 
 function renderList() {
+  if (party && reco.full) {
+    $("resultCount").textContent = "";
+    $("list").innerHTML = recoFullHTML();
+    return;
+  }
   const list = filtered();
   $("resultCount").textContent = `${list.length} badge${list.length === 1 ? "" : "s"}`;
   $("list").innerHTML = list.length ? list.map(badgeHTML).join("") : `<div class="empty">No badges here. Nice work, or try other filters.</div>`;
 }
 
-function render() { renderProgress(); renderList(); }
+function render() {
+  renderProgress(); renderList();
+  const card = $("recoCard");
+  if (card && party) card.outerHTML = recoCardHTML();
+}
 
 // ---------- events ----------
 document.addEventListener("click", (e) => {
@@ -896,6 +1009,16 @@ document.addEventListener("click", (e) => {
   if (inv) {
     inv.disabled = true;
     rpc("invite_to_party", { p_user: inv.dataset.invite }).then(() => { inv.textContent = "Sent"; }).catch(() => { inv.disabled = false; });
+    return;
+  }
+
+  const rm = e.target.closest("[data-reco]");
+  if (rm) { reco.mode = rm.dataset.reco; renderParty(); renderList(); return; }
+  const rf = e.target.closest("[data-reco-full]");
+  if (rf) {
+    reco.full = rf.dataset.recoFull === "1";
+    renderList();
+    if (reco.full) $("list").scrollIntoView({ behavior: "smooth", block: "start" });
     return;
   }
 

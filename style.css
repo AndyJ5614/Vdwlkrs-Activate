@@ -378,3 +378,45 @@ span.ring { display: inline-block; cursor: default; }
 
 .acct-menu .menu-sub { font-size: 0.78rem; color: var(--muted); padding-top: 4px; }
 .acct-menu .menu-sub b { color: var(--text); }
+
+/* ---------- Recommended (party) ---------- */
+.reco-card { border-top: 1px solid var(--line); padding: 12px 0 6px; }
+.reco-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.reco-seg { flex: 0 1 230px; }
+.reco-seg button { font-size: 0.78rem; padding: 6px 8px; min-height: 32px; }
+.reco-warn { margin-bottom: 8px; }
+.reco-item {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center;
+  padding: 9px 10px; margin-bottom: 6px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line);
+}
+.reco-item.level { border-left: 3px solid var(--cyan); }
+.reco-item.badge { border-left: 3px solid var(--pink); }
+.reco-item.locked { opacity: 0.6; }
+.reco-title { font-weight: 800; font-size: 0.92rem; }
+.reco-lv { color: var(--cyan); font-weight: 900; margin-left: 2px; }
+.reco-where { margin-top: 1px; }
+.reco-note { color: var(--orange); margin-top: 3px; }
+.reco-need { display: flex; align-items: center; gap: 2px; }
+.reco-need .av.xs { --size: 22px; }
+.reco-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+.reco-actions .pin { font-size: 1.1rem; }
+.reco-actions .pin.on { color: var(--orange); text-shadow: 0 0 10px rgba(255, 154, 60, 0.7); }
+.reco-all { width: 100%; margin-top: 2px; }
+.tag.diff.d-easy, .tag.diff.d-medium, .tag.diff.d-hard, .tag.diff.d-veryhard { color: var(--diff); border-color: var(--diff); }
+.reco-full-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 8px; }
+.reco-full .reco-item { background: var(--panel); }
+.reco-group { font-size: 0.75rem; letter-spacing: 0.2em; color: var(--muted); font-weight: 800; text-transform: uppercase; margin: 14px 2px 6px; }
+
+/* On a computer, the Recommended card sits off to the side */
+@media (min-width: 1180px) {
+  .reco-card {
+    position: fixed; top: 92px; right: max(16px, calc((100vw - 760px) / 2 - 360px)); width: 330px;
+    max-height: calc(100vh - 110px); overflow: auto;
+    background: var(--panel); border: 2px solid transparent; border-radius: var(--radius); padding: 14px;
+    background:
+      linear-gradient(var(--panel), var(--panel)) padding-box,
+      linear-gradient(180deg, var(--pink), var(--blue), var(--green), var(--orange)) border-box;
+    box-shadow: 0 0 24px rgba(77, 141, 255, 0.18);
+    z-index: 5;
+  }
+}
