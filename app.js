@@ -388,6 +388,13 @@ async function partyPin(id) {
   await refreshParty();
 }
 
+// how many party members still need this badge (complete badges sort last)
+function stillNeed(id) {
+  const have = party.has[id] ? party.members.filter((m) => party.has[id].has(m.id)).length : 0;
+  const left = party.members.length - have;
+  return left === 0 ? 99 : left;
+}
+
 const isComplete = (id) => !!party && party.members.length > 0 && (party.has[id]?.size || 0) >= party.members.length;
 const isDone = (id) => (party ? isComplete(id) : !!state.earned[id]);
 
@@ -419,7 +426,16 @@ function timeText(iso) {
   return new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
 
+function renderSortOptions() {
+  const sel = $("sort");
+  const has = !!sel.querySelector('option[value="close"]');
+  if (party && !has) sel.insertAdjacentHTML("beforeend", `<option value="close">Sort: Closest to done</option>`);
+  if (!party && has) sel.querySelector('option[value="close"]').remove();
+  sel.value = ui.sort === "close" && !party ? "difficulty" : ui.sort;
+}
+
 function renderParty() {
+  renderSortOptions();
   const el = $("party");
   if (!user || !sb) {
     el.innerHTML = user === null && sb ? `<div class="party-card idle"><div class="party-title">Party mode</div><p class="muted small">Log in with Discord to party up with friends.</p></div>` : "";
@@ -727,8 +743,11 @@ function filtered() {
     name: (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }),
     difficulty: (a, b) => diffRank(a.difficulty) - diffRank(b.difficulty) || by.name(a, b),
     players: (a, b) => playerRank(a.players) - playerRank(b.players) || by.name(a, b),
+    // party only: badges the fewest people still need come first (done ones last)
+    close: (a, b) => stillNeed(a.id) - stillNeed(b.id) || by.difficulty(a, b),
   };
-  return list.sort((a, b) => (isPinned(b.id) ? 1 : 0) - (isPinned(a.id) ? 1 : 0) || by[ui.sort](a, b));
+  const sortBy = by[ui.sort === "close" && !party ? "difficulty" : ui.sort] || by.difficulty;
+  return list.sort((a, b) => (isPinned(b.id) ? 1 : 0) - (isPinned(a.id) ? 1 : 0) || sortBy(a, b));
 }
 
 function renderList() {
