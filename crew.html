@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07080d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/icons/favicon-64.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Vdwlkrs">
+  <title>Crew · Vdwlkrs Activate Checklist</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="./" style="text-decoration:none"><span class="v">VDWLKRS</span> <span class="a">ACTIVATE</span><small>CREW</small></a>
+      <nav><a href="./">Checklist</a><a href="credits.html">Credits</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="crewRoot" class="crew-root"><p class="muted" style="margin-top:20px">Loading…</p></div>
+    <footer>Fan project, not made by Activate. <a href="credits.html">Credits</a></footer>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div class="modal-back" id="modal" hidden><div class="modal" id="modalBody" role="dialog" aria-modal="true"></div></div>
+  <script src="vendor/supabase.js"></script>
+  <script type="module" src="crew.js"></script>
+</body>
+</html>

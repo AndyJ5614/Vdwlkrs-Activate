@@ -297,3 +297,34 @@ header.top .wrap { position: relative; }
 .sync[hidden] { display: none; }
 .sync.off { background: rgba(23, 27, 39, 0.92); color: var(--muted); border: 1px solid var(--line); }
 .sync.busy { background: rgba(40, 26, 12, 0.92); color: var(--orange); border: 1px solid rgba(255, 154, 60, 0.5); }
+
+/* ---------- Crew page ---------- */
+header.top nav { gap: 10px; }
+a.logo { color: inherit; }
+.crew-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin: 18px 0 12px; }
+.crew-name {
+  margin: 2px 0 4px; font-size: 1.9rem; font-weight: 900; line-height: 1.1;
+  background: linear-gradient(90deg, var(--pink), var(--blue), var(--green), var(--orange));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.crew-code { color: var(--cyan); letter-spacing: 0.12em; }
+.crew-tabs button { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.board { display: grid; gap: 8px; margin-bottom: 20px; }
+.board-row {
+  display: flex; align-items: center; gap: 12px; padding: 12px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  border-left: 4px solid var(--ring);
+}
+.board-row.me { box-shadow: 0 0 18px color-mix(in srgb, var(--ring) 30%, transparent); }
+.place { width: 30px; text-align: center; font-size: 1.3rem; font-weight: 800; color: var(--muted); flex: none; }
+.board-main { flex: 1; min-width: 0; }
+.board-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.board-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-count { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+.board-count b { color: var(--text); font-size: 1.1rem; }
+.mini-bar { height: 7px; background: var(--panel-2); border-radius: 999px; margin: 6px 0 4px; overflow: hidden; }
+.mini-bar div { height: 100%; background: var(--ring); box-shadow: 0 0 10px var(--ring); border-radius: 999px; }
+.crew-lists .seg button { font-size: 0.8rem; }
+.text-in { width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 16px; min-height: 44px; }
+.text-in:focus { outline: none; border-color: var(--cyan); }
+span.ring { display: inline-block; cursor: default; }
