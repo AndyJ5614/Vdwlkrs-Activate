@@ -2,7 +2,7 @@
 // Site files: try the network first (so updates show up right away), fall back to the saved copy.
 // Discord profile pictures: use the saved copy right away and update it in the background.
 
-const CACHE = "vdwlkrs-v9";
+const CACHE = "vdwlkrs-v10";
 const CORE = [
   "./",
   "index.html",

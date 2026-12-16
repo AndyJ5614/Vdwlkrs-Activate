@@ -397,6 +397,7 @@ function partyRecs() {
   if (!party) return null;
   return recommend(party, reco.data || [], {
     badges, size: partySize(), excludedRooms: state.excludedRooms, fitsSize, mode: reco.mode,
+    locationName: state.location,
   });
 }
 
@@ -429,6 +430,16 @@ function recoItemHTML(x, compact) {
     </div>`;
 }
 
+// Which location the picks are for, and anything odd about it
+function recoWhereHTML(r) {
+  const nm = (id) => esc(party.members.find((m) => m.id === id)?.name || "Someone");
+  const lines = [];
+  if (r.locationName) lines.push(`📍 Picks for <b>${esc(r.locationName)}</b>${state.location ? "" : ` · <a href="#roomsBox" data-open-rooms="1">set your location</a>`}`);
+  if (r.fallbackFrom) lines.push(`Nobody has synced at ${esc(r.fallbackFrom)} yet, so these use ${esc(r.locationName)}'s games. Sync from Activate after playing there.`);
+  if (r.newHere.length) lines.push(`${r.newHere.map(nm).join(", ")} ${r.newHere.length === 1 ? "hasn't" : "haven't"} played here yet, so they start at level 1.`);
+  return lines.length ? `<div class="muted small reco-loc">${lines.join("<br>")}</div>` : "";
+}
+
 function recoCardHTML() {
   const r = partyRecs();
   if (!r) return "";
@@ -443,6 +454,7 @@ function recoCardHTML() {
           <button data-reco="badges" class="${reco.mode === "badges" ? "on" : ""}">Easy badges</button>
         </div>
       </div>
+      ${recoWhereHTML(r)}
       ${r.missingData.length ? `<div class="muted small reco-warn">${r.missingData.map((id) => esc(party.members.find((m) => m.id === id)?.name || "Someone")).join(", ")} ${r.missingData.length === 1 ? "hasn't" : "haven't"} synced from Activate yet, so their levels aren't counted.</div>` : ""}
       ${noData && reco.mode === "levels"
         ? `<div class="muted small">Level picks need Sync from Activate. Tap your name, then ⟳ Sync from Activate.</div>`
@@ -465,6 +477,7 @@ function recoFullHTML() {
           <button data-reco="badges" class="${reco.mode === "badges" ? "on" : ""}">Easy badges</button>
         </div>
       </div>
+      ${recoWhereHTML(r)}
       <p class="muted small">${reco.mode === "levels"
         ? "Levels the party can play now (up to what everyone has unlocked), with the most people who haven't beaten them first."
         : "Badges the party still needs that fit your party size and are unlocked for everyone, easiest first."}
@@ -1012,6 +1025,7 @@ document.addEventListener("click", (e) => {
     return;
   }
 
+  if (e.target.closest("[data-open-rooms]")) { e.preventDefault(); $("roomsBox").open = true; $("roomsBox").scrollIntoView({ behavior: "smooth" }); return; }
   const rm = e.target.closest("[data-reco]");
   if (rm) { reco.mode = rm.dataset.reco; renderParty(); renderList(); return; }
   const rf = e.target.closest("[data-reco-full]");
@@ -1120,6 +1134,7 @@ $("locationSel").addEventListener("change", (e) => {
   state.excludedRooms = loc ? missingRooms(loc) : [];
   state.location = loc ? loc.name : null;
   saveState(); renderRoomChips(); render(); syncSettings();
+  if (party) renderParty();
   if (loc) toast(`Showing badges for ${loc.name}.`);
 });
 

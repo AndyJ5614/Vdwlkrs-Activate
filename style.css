@@ -420,3 +420,6 @@ span.ring { display: inline-block; cursor: default; }
     z-index: 5;
   }
 }
+
+.reco-loc { margin-bottom: 8px; line-height: 1.5; }
+.reco-loc b { color: var(--text); }

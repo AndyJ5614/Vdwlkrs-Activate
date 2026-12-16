@@ -59,12 +59,21 @@ function pickLocation(snaps) {
 /**
  * party: { members: [{id, name, color}], has: {badgeId: Set(userId)}, pins: {badgeId: userId} }
  * activate: [{ id, locations: [{ id, beaten: [[gameId, levelIdx, score]], games: [[id, name, room, levels, competitive]] }] }]
- * opts: { badges, size, excludedRooms, fitsSize, mode: "levels" | "badges" }
+ * opts: { badges, size, excludedRooms, fitsSize, mode: "levels" | "badges", locationName }
  */
 export function recommend(party, activate, opts) {
   const members = party.members;
   const snaps = (activate || []).filter((a) => a && Array.isArray(a.locations) && a.locations.length);
-  const locId = pickLocation(snaps);
+  // Use the location you're at (your "My Activate" pick) if anyone has synced data there.
+  let locId = null, fallbackFrom = null;
+  if (opts.locationName) {
+    const want = loose(opts.locationName);
+    for (const sn of snaps) for (const l of sn.locations) {
+      if (l.name && loose(l.name) === want && (l.games || []).length) locId = l.id;
+    }
+    if (locId == null) fallbackFrom = opts.locationName;
+  }
+  if (locId == null) locId = pickLocation(snaps);
   const locOf = (s) => (s.locations || []).find((l) => l.id === locId);
   const gamesRaw = (snaps.map(locOf).find((l) => l && (l.games || []).length) || {}).games || [];
   const games = gamesRaw
@@ -72,11 +81,15 @@ export function recommend(party, activate, opts) {
     .filter((g) => !g.comp && g.levels > 0 && !opts.excludedRooms.includes(g.room));
   const gamesByName = new Map(games.map((g) => [loose(g.name), g]));
 
-  // who has synced data at this location, and what they've beaten
+  const locName = (snaps.map(locOf).find((l) => l && l.name) || {}).name || null;
+
+  // who has synced, and what they've beaten here. Synced but never played here = starting from level 1.
   const beat = new Map();
+  const newHere = [];
   for (const s of snaps) {
     const l = locOf(s);
     if (l) beat.set(s.id, new Set((l.beaten || []).map(([g, lv]) => `${g}:${lv}`)));
+    else if (locId != null) { beat.set(s.id, new Set()); newHere.push(s.id); }
   }
   const synced = members.filter((m) => beat.has(m.id));
   const missingData = members.filter((m) => !beat.has(m.id));
@@ -150,5 +163,8 @@ export function recommend(party, activate, opts) {
     list.sort((x, y) => y.need.length - x.need.length || x.level - y.level || x.title.localeCompare(y.title));
   }
 
-  return { locationId: locId, pinned, list, missingData: missingData.map((m) => m.id), hasLevels: synced.length > 0 };
+  return {
+    locationId: locId, locationName: locName, fallbackFrom: fallbackFrom && locName ? fallbackFrom : null,
+    newHere, pinned, list, missingData: missingData.map((m) => m.id), hasLevels: synced.length > 0,
+  };
 }
