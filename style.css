@@ -333,3 +333,6 @@ span.ring { display: inline-block; cursor: default; }
 .loc-field { margin: 2px 0 6px; }
 .loc-field select { width: 100%; }
 .loc-help { margin-bottom: 10px; }
+
+.sync-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.sync-list .tag { color: var(--green); border-color: rgba(61, 255, 143, 0.5); font-size: 0.8rem; }

@@ -13,7 +13,7 @@ const TROPHIES = [
   { name: "Gold", at: 75, cls: "t-gold" },
 ];
 
-const emptyState = () => ({ earned: {}, pinned: {}, notes: {}, excludedRooms: [], sort: "difficulty", location: null, profile: null });
+const emptyState = () => ({ earned: {}, pinned: {}, notes: {}, excludedRooms: [], sort: "difficulty", location: null, activateUsername: null, profile: null });
 
 let badges = [];
 let locations = [];
@@ -85,10 +85,16 @@ const isNetworkError = (err) => !navigator.onLine || /fetch|network|load failed|
 async function sendOp(op) {
   if (op.k === "badge") return sb.from("badge_progress").upsert(badgeRow(op.id, op.clearParty));
   if (op.k === "settings") {
-    const row = { user_id: user.id, sort: state.sort, excluded_rooms: state.excludedRooms, location: state.location || null, updated_at: new Date().toISOString() };
+    const row = {
+      user_id: user.id, sort: state.sort, excluded_rooms: state.excludedRooms,
+      location: state.location || null, activate_username: state.activateUsername || null,
+      updated_at: new Date().toISOString(),
+    };
     let res = await sb.from("user_settings").upsert(row);
-    // if 06_location.sql hasn't been run yet, save everything except the location
-    if (res.error && /location/i.test(res.error.message || "")) { delete row.location; res = await sb.from("user_settings").upsert(row); }
+    // if a newer SQL file (06/07) hasn't been run yet, save everything except that column
+    for (const col of ["location", "activate_username"]) {
+      if (res.error && new RegExp(col, "i").test(res.error.message || "")) { delete row[col]; res = await sb.from("user_settings").upsert(row); }
+    }
     return res;
   }
   if (op.k === "mark") return sb.rpc("party_mark", { p_badge: op.badge, p_earned: op.earned, p_users: op.users });
@@ -167,7 +173,7 @@ async function loadAccount() {
     if (r.pinned) next.pinned[r.badge_id] = true;
     if (r.note) next.notes[r.badge_id] = r.note;
   }
-  if (sets.data) { next.sort = sets.data.sort; next.excludedRooms = sets.data.excluded_rooms || []; next.location = sets.data.location || null; }
+  if (sets.data) { next.sort = sets.data.sort; next.excludedRooms = sets.data.excluded_rooms || []; next.location = sets.data.location || null; next.activateUsername = sets.data.activate_username || null; }
 
   const guest = loadState(STORE_KEY);
   const changed = new Set();
@@ -175,7 +181,7 @@ async function loadAccount() {
   for (const id of Object.keys(guest.pinned)) if (!next.pinned[id]) { next.pinned[id] = true; changed.add(id); }
   for (const [id, n] of Object.entries(guest.notes)) if (!next.notes[id]) { next.notes[id] = n; changed.add(id); }
   const hadSettings = !!sets.data;
-  if (!hadSettings) { next.sort = guest.sort || next.sort; next.excludedRooms = guest.excludedRooms || []; next.location = guest.location || null; }
+  if (!hadSettings) { next.sort = guest.sort || next.sort; next.excludedRooms = guest.excludedRooms || []; next.location = guest.location || null; next.activateUsername = guest.activateUsername || null; }
 
   // changes made with no signal that haven't been sent yet win over what the server has
   const local = state;
@@ -185,7 +191,7 @@ async function loadAccount() {
         if (local[f][op.id]) next[f][op.id] = local[f][op.id]; else delete next[f][op.id];
       }
     }
-    if (op.k === "settings") { next.sort = local.sort; next.excludedRooms = local.excludedRooms; next.location = local.location; }
+    if (op.k === "settings") { next.sort = local.sort; next.excludedRooms = local.excludedRooms; next.location = local.location; next.activateUsername = local.activateUsername; }
   }
   next.profile = profile;
 
@@ -250,6 +256,7 @@ function renderAccount(mode) {
     <div class="acct-menu" id="acctMenu" hidden>
       <div class="menu-label">My party color</div>
       <div class="swatches">${PALETTE.map((c) => `<button class="swatch ${profile?.color === c ? "on" : ""}" data-color="${c}" style="--c:${c}" aria-label="Color ${c}"></button>`).join("")}</div>
+      <button id="syncActivateBtn">⟳ Sync from Activate</button>
       <button id="logoutBtn">Log out</button>
     </div>`;
 }
@@ -601,6 +608,65 @@ async function maybeJoinFromLink() {
   if (res?.answer === "yes") joinParty(code);
 }
 
+// ---------- sync from Activate ----------
+// Activate's names are a little different (like "15s in 15s" or "Activ8"), so compare loosely.
+const looseName = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9.%?]/g, "");
+function matchActivateBadge(a) {
+  const n = looseName(a.name);
+  const hits = badges.filter((b) => looseName(b.name) === n);
+  if (hits.length <= 1) return hits[0] || null;
+  // two badges share a name (Untouchable 5.0): pick the one whose game is in the description
+  return hits.find((b) => (b.desc.match(/of ([A-Z][\w-]+)/) || [])[1] && a.description.includes(b.desc.match(/of ([A-Z][\w-]+)/)[1])) || null;
+}
+
+async function activateSyncFlow() {
+  if (!user) return toast("Log in first.");
+  const res = await openModal(`
+    <h3>Sync from Activate</h3>
+    <p class="muted">Checks off the badges your Activate profile says you've earned. It only adds badges, never removes any.</p>
+    <label class="field">Your Activate username
+      <input id="activateName" class="text-in" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false"
+        value="${esc(state.activateUsername || "")}" placeholder="Same name as on the Activate scoreboard">
+    </label>
+    <div class="modal-buttons">
+      <button class="btn ghost" data-modal="no">Cancel</button>
+      <button class="btn primary" data-modal="yes">Sync</button>
+    </div>`);
+  if (res?.answer !== "yes") return;
+  const name = String(res.activateName || "").trim();
+  if (!/^[A-Za-z0-9_.\-]{1,40}$/.test(name)) return toast("That doesn't look like an Activate username.");
+  if (!navigator.onLine) return toast("You need signal to sync from Activate.");
+
+  toast("Checking Activate…");
+  let data, error;
+  try { ({ data, error } = await sb.functions.invoke("activate-sync", { body: { username: name } })); }
+  catch (e) { error = e; }
+  if (error) {
+    let msg = "Couldn't reach the sync helper. Is the activate-sync function set up in Supabase?";
+    try { const body = await error.context?.json?.(); if (body?.error) msg = body.error; } catch {}
+    return toast(msg);
+  }
+
+  if (state.activateUsername !== name) { state.activateUsername = name; saveState(); syncSettings(); }
+  const added = [], unknown = [];
+  for (const a of data.earned || []) {
+    const b = matchActivateBadge(a);
+    if (!b) { unknown.push(a.name); continue; }
+    if (!state.earned[b.id]) { state.earned[b.id] = Date.now(); added.push(b.name); queue({ k: "badge", id: b.id, clearParty: true }); }
+  }
+  saveState();
+  render();
+  flushOutbox().then(() => { if (party) refreshParty(); });
+
+  const total = (data.earned || []).length;
+  await openModal(`
+    <h3>${added.length ? `Added ${added.length} badge${added.length === 1 ? "" : "s"}!` : "You're all caught up"}</h3>
+    <p class="muted">Activate says <b>${esc(name)}</b> has earned ${total} badge${total === 1 ? "" : "s"}${data.locations?.length ? "" : " (no locations played yet)"}.</p>
+    ${added.length ? `<div class="sync-list">${added.map((n) => `<span class="tag">✓ ${esc(n)}</span>`).join("")}</div>` : ""}
+    ${unknown.length ? `<p class="muted small">Not on our list yet: ${unknown.map(esc).join(", ")}</p>` : ""}
+    <div class="modal-buttons"><button class="btn primary" data-modal="ok">Nice</button></div>`);
+}
+
 async function setMyColor(color) {
   const { error } = await sb.from("profiles").update({ color }).eq("id", user.id);
   if (error) return toast("Couldn't save your color.");
@@ -791,6 +857,7 @@ function render() { renderProgress(); renderList(); }
 document.addEventListener("click", (e) => {
   if (e.target.closest("#loginBtn")) return login();
   if (e.target.closest("#logoutBtn")) return logout();
+  if (e.target.closest("#syncActivateBtn")) { $("acctMenu").hidden = true; return activateSyncFlow(); }
   const menu = $("acctMenu");
   if (e.target.closest("#acctBtn")) { menu.hidden = !menu.hidden; return; }
   if (menu && !e.target.closest("#acctMenu")) menu.hidden = true;
@@ -800,7 +867,8 @@ document.addEventListener("click", (e) => {
   const m = e.target.closest("[data-modal]");
   if (m) {
     const hours = $("hoursSel")?.value;
-    return closeModal({ answer: m.dataset.modal, hours });
+    const activateName = $("activateName")?.value;
+    return closeModal({ answer: m.dataset.modal, hours, activateName });
   }
   if (e.target.id === "modal") return closeModal({ answer: "no" });
   const inv = e.target.closest("[data-invite]");

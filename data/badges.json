@@ -210,6 +210,21 @@
       "colourblind": null
     },
     {
+      "id": "secret-155",
+      "name": "???",
+      "desc": "The secrets speak to those who wander...",
+      "rooms": [],
+      "level": null,
+      "difficulty": null,
+      "players": null,
+      "completedAs": null,
+      "note": "A hidden badge listed on Activate's own badge page. Nobody's documented how to get it yet.",
+      "hint": null,
+      "answer": null,
+      "spoiler": true,
+      "colourblind": null
+    },
+    {
       "id": "activ8",
       "name": "ACTIV8",
       "desc": "Score exactly 8888 points in any one level",
