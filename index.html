@@ -1,2 +1,57 @@
-<h1>Vdwlkrs Activate Checklist</h1>
-<p><a href="credits.html">Credits</a></p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07080d">
+  <title>Vdwlkrs Activate Checklist</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="logo"><span class="v">VDWLKRS</span> <span class="a">ACTIVATE</span><small>BADGE CHECKLIST</small></div>
+      <nav><a href="credits.html">Credits</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="progress">
+      <div class="progress-head">
+        <div class="count" id="count">0 <span>/ 0</span></div>
+        <div class="next" id="next"></div>
+      </div>
+      <div class="bar" id="bar"><div class="bar-fill" id="barFill"></div></div>
+    </section>
+
+    <section class="filters">
+      <input type="search" id="search" placeholder="Search badges…" autocomplete="off">
+      <div class="row">
+        <select id="room" aria-label="Room"></select>
+        <select id="difficulty" aria-label="Difficulty"></select>
+        <select id="sort" aria-label="Sort">
+          <option value="name">Sort: A–Z</option>
+          <option value="difficulty">Sort: Easiest first</option>
+          <option value="players">Sort: Fewest players</option>
+        </select>
+      </div>
+      <div class="seg" id="status">
+        <button data-v="all">All</button>
+        <button data-v="remaining" class="on">Remaining</button>
+        <button data-v="earned">Earned</button>
+      </div>
+      <details class="rooms">
+        <summary>Rooms we don't have (tap to hide them)</summary>
+        <div class="room-list" id="roomList"></div>
+      </details>
+    </section>
+
+    <div class="result-count" id="resultCount"></div>
+    <div class="list" id="list"></div>
+
+    <footer>Fan project, not made by Activate. Badge info from the Activate Master Document. <a href="credits.html">Credits</a></footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
