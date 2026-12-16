@@ -11,7 +11,7 @@
   <header class="top">
     <div class="wrap">
       <div class="logo"><span class="v">VDWLKRS</span> <span class="a">ACTIVATE</span><small>BADGE CHECKLIST</small></div>
-      <nav><a href="credits.html">Credits</a></nav>
+      <nav><a href="credits.html">Credits</a><div class="account" id="account"></div></nav>
     </div>
   </header>
 
@@ -52,6 +52,8 @@
     <footer>Fan project, not made by Activate. Badge info from the Activate Master Document. <a href="credits.html">Credits</a></footer>
   </main>
 
-  <script src="app.js"></script>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="vendor/supabase.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

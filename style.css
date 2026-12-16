@@ -49,7 +49,7 @@ header.top .wrap { padding-top: 12px; padding-bottom: 12px; display: flex; align
 }
 .logo .a { color: var(--cyan); text-shadow: 0 0 12px rgba(34, 230, 255, 0.6); }
 .logo small { display: block; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.25em; color: var(--muted); margin-top: 4px; }
-header.top nav { margin-left: auto; }
+header.top nav { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 header.top nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
 header.top nav a:hover { color: var(--text); }
 
@@ -165,3 +165,25 @@ textarea.note:focus { outline: none; border-color: var(--blue); }
 .tick.hit::before { background: var(--tc); box-shadow: 0 0 8px var(--tc); opacity: 1; }
 
 footer { color: var(--muted); font-size: 0.8rem; text-align: center; margin-top: 30px; }
+
+/* Account */
+.account { position: relative; }
+.discord-btn { white-space: nowrap;
+  background: #5865f2; color: #fff; border: 0; border-radius: 10px;
+  padding: 9px 12px; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+  box-shadow: 0 0 12px rgba(88, 101, 242, 0.5);
+}
+.acct { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px 4px 4px; color: var(--text); font: inherit; cursor: pointer; }
+.acct img { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--cyan); }
+.acct-name { font-size: 0.85rem; font-weight: 600; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.acct-menu { position: absolute; right: 0; top: calc(100% + 6px); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px; min-width: 120px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+.acct-menu button { width: 100%; background: none; border: 0; color: var(--text); padding: 10px 12px; text-align: left; font: inherit; border-radius: 8px; cursor: pointer; }
+.acct-menu button:hover { background: var(--panel-2); }
+
+.toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 20px);
+  background: var(--panel-2); border: 1px solid var(--cyan); color: var(--text);
+  padding: 10px 14px; border-radius: 10px; font-size: 0.9rem; max-width: 90vw;
+  opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 50;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }

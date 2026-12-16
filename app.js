@@ -1,4 +1,9 @@
-// Vdwlkrs Activate Checklist: personal checklist (saved on this device for now)
+// Vdwlkrs Activate Checklist: personal checklist.
+// Logged out: progress saves on this device. Logged in with Discord: progress saves to your account.
+// vendor/supabase.js is a copy of @supabase/supabase-js (v2.120.1), loaded before this file.
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
+
+const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 const STORE_KEY = "vdwlkrs-activate-v1";
 const DIFFS = ["Easy", "Medium", "Hard", "Very Hard"];
@@ -8,22 +13,154 @@ const TROPHIES = [
   { name: "Gold", at: 75, cls: "t-gold" },
 ];
 
+const emptyState = () => ({ earned: {}, pinned: {}, notes: {}, excludedRooms: [], sort: "difficulty" });
+
 let badges = [];
-let state = loadState();
+let user = null;      // Supabase user when logged in
+let profile = null;   // { display_name, avatar_url }
+let state = loadState(STORE_KEY);
 const ui = { search: "", room: "all", difficulty: "all", status: "remaining", sort: state.sort || "difficulty", open: new Set(), shown: new Set() };
 
 // ---------- storage ----------
-function loadState() {
-  const empty = { earned: {}, pinned: {}, notes: {}, excludedRooms: [], sort: "difficulty" };
+const storeKey = () => (user ? `${STORE_KEY}:${user.id}` : STORE_KEY);
+
+function loadState(key) {
   try {
-    const raw = localStorage.getItem(STORE_KEY);
-    return raw ? { ...empty, ...JSON.parse(raw) } : empty;
+    const raw = localStorage.getItem(key);
+    return raw ? { ...emptyState(), ...JSON.parse(raw) } : emptyState();
   } catch {
-    return empty;
+    return emptyState();
   }
 }
 function saveState() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* storage blocked */ }
+  try { localStorage.setItem(storeKey(), JSON.stringify(state)); } catch { /* storage blocked */ }
+}
+
+// ---------- account sync ----------
+const noteTimers = {};
+
+function badgeRow(id) {
+  return {
+    user_id: user.id,
+    badge_id: id,
+    earned_at: state.earned[id] ? new Date(state.earned[id]).toISOString() : null,
+    pinned: !!state.pinned[id],
+    note: state.notes[id] || null,
+    updated_at: new Date().toISOString(),
+  };
+}
+
+async function syncBadge(id) {
+  if (!user) return;
+  const { error } = await sb.from("badge_progress").upsert(badgeRow(id));
+  if (error) toast("Couldn't save to your account. Check your connection.");
+}
+
+function syncNoteSoon(id) {
+  clearTimeout(noteTimers[id]);
+  noteTimers[id] = setTimeout(() => syncBadge(id), 800);
+}
+
+async function syncSettings() {
+  if (!user) return;
+  const { error } = await sb.from("user_settings").upsert({
+    user_id: user.id, sort: state.sort, excluded_rooms: state.excludedRooms, updated_at: new Date().toISOString(),
+  });
+  if (error) toast("Couldn't save your settings.");
+}
+
+// Load your account's progress. The first time you log in, anything you checked
+// while logged out on this phone gets added to your account.
+async function loadAccount() {
+  const [prog, sets, prof] = await Promise.all([
+    sb.from("badge_progress").select("badge_id, earned_at, pinned, note"),
+    sb.from("user_settings").select("sort, excluded_rooms").maybeSingle(),
+    sb.from("profiles").select("display_name, avatar_url").eq("id", user.id).maybeSingle(),
+  ]);
+  if (prog.error) { toast("Couldn't load your account. Showing what's saved on this phone."); return; }
+  profile = prof.data;
+
+  const next = emptyState();
+  for (const r of prog.data) {
+    if (r.earned_at) next.earned[r.badge_id] = Date.parse(r.earned_at);
+    if (r.pinned) next.pinned[r.badge_id] = true;
+    if (r.note) next.notes[r.badge_id] = r.note;
+  }
+  if (sets.data) { next.sort = sets.data.sort; next.excludedRooms = sets.data.excluded_rooms || []; }
+
+  const guest = loadState(STORE_KEY);
+  const changed = new Set();
+  for (const id of Object.keys(guest.earned)) if (!next.earned[id]) { next.earned[id] = guest.earned[id]; changed.add(id); }
+  for (const id of Object.keys(guest.pinned)) if (!next.pinned[id]) { next.pinned[id] = true; changed.add(id); }
+  for (const [id, n] of Object.entries(guest.notes)) if (!next.notes[id]) { next.notes[id] = n; changed.add(id); }
+  const hadSettings = !!sets.data;
+  if (!hadSettings) { next.sort = guest.sort || next.sort; next.excludedRooms = guest.excludedRooms || []; }
+
+  state = next;
+  if (changed.size) {
+    const { error } = await sb.from("badge_progress").upsert([...changed].map(badgeRow));
+    if (!error) {
+      try { localStorage.removeItem(STORE_KEY); } catch {}
+      toast(`Added ${changed.size} badge${changed.size === 1 ? "" : "s"} from this phone to your account.`);
+    }
+  }
+  if (!hadSettings) syncSettings();
+  saveState();
+}
+
+function login() {
+  if (!sb) return toast("Login isn't available right now. Try refreshing.");
+  sb.auth.signInWithOAuth({
+    provider: "discord",
+    options: { redirectTo: location.origin + location.pathname },
+  });
+}
+
+async function logout() {
+  if (sb) await sb.auth.signOut();
+}
+
+async function onAuth(session) {
+  const newUser = session?.user || null;
+  if (newUser?.id === user?.id) return;
+  user = newUser;
+  profile = null;
+  state = loadState(storeKey());
+  if (user) {
+    renderAccount("loading");
+    await loadAccount();
+  }
+  ui.sort = state.sort || "difficulty";
+  $("sort").value = ui.sort;
+  renderAccount();
+  if (badges.length) { renderRoomChips(); render(); }
+}
+
+function renderAccount(mode) {
+  const el = $("account");
+  if (mode === "loading") { el.innerHTML = `<span class="acct-name">Loading…</span>`; return; }
+  if (!user) {
+    el.innerHTML = `<button class="discord-btn" id="loginBtn" title="Log in with Discord">Log in</button>`;
+    return;
+  }
+  const name = profile?.display_name || user.user_metadata?.full_name || "You";
+  const pic = profile?.avatar_url || user.user_metadata?.avatar_url;
+  el.innerHTML = `
+    <button class="acct" id="acctBtn" aria-haspopup="true">
+      ${pic ? `<img src="${esc(pic)}" alt="">` : ""}<span class="acct-name">${esc(name)}</span>
+    </button>
+    <div class="acct-menu" id="acctMenu" hidden>
+      <button id="logoutBtn">Log out</button>
+    </div>`;
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3500);
 }
 
 // ---------- helpers ----------
@@ -159,16 +296,21 @@ function render() { renderProgress(); renderList(); }
 
 // ---------- events ----------
 document.addEventListener("click", (e) => {
+  if (e.target.closest("#loginBtn")) return login();
+  if (e.target.closest("#logoutBtn")) return logout();
+  const menu = $("acctMenu");
+  if (e.target.closest("#acctBtn")) { menu.hidden = !menu.hidden; return; }
+  if (menu && !e.target.closest("#acctMenu")) menu.hidden = true;
   const t = e.target.closest("[data-check],[data-pin],[data-toggle],[data-reveal],[data-room],#status button");
   if (!t) return;
   if (t.dataset.check) {
     const id = t.dataset.check;
     if (state.earned[id]) delete state.earned[id]; else state.earned[id] = Date.now();
-    saveState(); render();
+    saveState(); render(); syncBadge(id);
   } else if (t.dataset.pin) {
     const id = t.dataset.pin;
     if (state.pinned[id]) delete state.pinned[id]; else state.pinned[id] = true;
-    saveState(); renderList();
+    saveState(); renderList(); syncBadge(id);
   } else if (t.dataset.toggle) {
     const id = t.dataset.toggle;
     ui.open.has(id) ? ui.open.delete(id) : ui.open.add(id);
@@ -178,7 +320,7 @@ document.addEventListener("click", (e) => {
   } else if (t.dataset.room) {
     const r = t.dataset.room;
     state.excludedRooms = state.excludedRooms.includes(r) ? state.excludedRooms.filter((x) => x !== r) : [...state.excludedRooms, r];
-    saveState(); renderRoomChips(); render();
+    saveState(); renderRoomChips(); render(); syncSettings();
   } else if (t.parentElement.id === "status") {
     ui.status = t.dataset.v;
     document.querySelectorAll("#status button").forEach((b) => b.classList.toggle("on", b === t));
@@ -191,7 +333,7 @@ document.addEventListener("input", (e) => {
     const id = e.target.dataset.note;
     const v = e.target.value;
     if (v.trim()) state.notes[id] = v; else delete state.notes[id];
-    saveState();
+    saveState(); syncNoteSoon(id);
   }
 });
 
@@ -199,9 +341,12 @@ $("search").addEventListener("input", (e) => { ui.search = e.target.value; rende
 $("room").addEventListener("change", (e) => { ui.room = e.target.value; renderList(); });
 $("difficulty").addEventListener("change", (e) => { ui.difficulty = e.target.value; renderList(); });
 $("sort").value = ui.sort;
-$("sort").addEventListener("change", (e) => { ui.sort = state.sort = e.target.value; saveState(); renderList(); });
+$("sort").addEventListener("change", (e) => { ui.sort = state.sort = e.target.value; saveState(); renderList(); syncSettings(); });
 
 // ---------- start ----------
+renderAccount();
+if (sb) sb.auth.onAuthStateChange((_event, session) => { setTimeout(() => onAuth(session), 0); });
+
 fetch("data/badges.json")
   .then((r) => r.json())
   .then((data) => { badges = data.badges; renderControls(); render(); })
