@@ -257,6 +257,7 @@ function renderAccount(mode) {
       <div class="menu-label">My party color</div>
       <div class="swatches">${PALETTE.map((c) => `<button class="swatch ${profile?.color === c ? "on" : ""}" data-color="${c}" style="--c:${c}" aria-label="Color ${c}"></button>`).join("")}</div>
       <button id="syncActivateBtn">⟳ Sync from Activate</button>
+      ${state.activateUsername ? `<button id="changeActivateBtn" class="menu-sub">Activate name: <b>${esc(state.activateUsername)}</b> · change</button>` : ""}
       <button id="logoutBtn">Log out</button>
     </div>`;
 }
@@ -619,8 +620,11 @@ function matchActivateBadge(a) {
   return hits.find((b) => (b.desc.match(/of ([A-Z][\w-]+)/) || [])[1] && a.description.includes(b.desc.match(/of ([A-Z][\w-]+)/)[1])) || null;
 }
 
-async function activateSyncFlow() {
+// Sync right away if your Activate name is saved; ask for it the first time or when changing it.
+async function activateSyncFlow(askName = false) {
   if (!user) return toast("Log in first.");
+  let name = state.activateUsername;
+  if (askName || !name) {
   const res = await openModal(`
     <h3>Sync from Activate</h3>
     <p class="muted">Checks off the badges your Activate profile says you've earned. It only adds badges, never removes any.</p>
@@ -628,26 +632,34 @@ async function activateSyncFlow() {
       <input id="activateName" class="text-in" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false"
         value="${esc(state.activateUsername || "")}" placeholder="Same name as on the Activate scoreboard">
     </label>
+    <p class="muted small">It's saved to your account, so next time Sync runs right away. You can change it from the menu.</p>
     <div class="modal-buttons">
       <button class="btn ghost" data-modal="no">Cancel</button>
-      <button class="btn primary" data-modal="yes">Sync</button>
+      <button class="btn primary" data-modal="yes">Save and sync</button>
     </div>`);
   if (res?.answer !== "yes") return;
-  const name = String(res.activateName || "").trim();
+  name = String(res.activateName || "").trim();
+  }
   if (!/^[A-Za-z0-9_.\-]{1,40}$/.test(name)) return toast("That doesn't look like an Activate username.");
   if (!navigator.onLine) return toast("You need signal to sync from Activate.");
 
-  toast("Checking Activate…");
+  toast(`Syncing ${name} from Activate…`);
   let data, error;
   try { ({ data, error } = await sb.functions.invoke("activate-sync", { body: { username: name } })); }
   catch (e) { error = e; }
   if (error) {
     let msg = "Couldn't reach the sync helper. Is the activate-sync function set up in Supabase?";
-    try { const body = await error.context?.json?.(); if (body?.error) msg = body.error; } catch {}
+    let notFound = false;
+    try { const body = await error.context?.json?.(); if (body?.error) msg = body.error; notFound = error.context?.status === 404; } catch {}
+    if (notFound && !askName) {
+      const fix = await confirmBox("Player not found", `Activate doesn't have a player named <b>${esc(name)}</b>. Want to fix the name?`, "Change name");
+      if (fix?.answer === "yes") return activateSyncFlow(true);
+      return;
+    }
     return toast(msg);
   }
 
-  if (state.activateUsername !== name) { state.activateUsername = name; saveState(); syncSettings(); }
+  if (state.activateUsername !== name) { state.activateUsername = name; saveState(); syncSettings(); renderAccount(); }
 
   // save stats and levels beaten for the Games and Crew pages
   const snapshot = { user_id: user.id, username: data.username || name, summary: data.summary || null, locations: data.locations || [], synced_at: new Date().toISOString() };
@@ -866,6 +878,7 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#loginBtn")) return login();
   if (e.target.closest("#logoutBtn")) return logout();
   if (e.target.closest("#syncActivateBtn")) { $("acctMenu").hidden = true; return activateSyncFlow(); }
+  if (e.target.closest("#changeActivateBtn")) { $("acctMenu").hidden = true; return activateSyncFlow(true); }
   const menu = $("acctMenu");
   if (e.target.closest("#acctBtn")) { menu.hidden = !menu.hidden; return; }
   if (menu && !e.target.closest("#acctMenu")) menu.hidden = true;

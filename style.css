@@ -375,3 +375,6 @@ span.ring { display: inline-block; cursor: default; }
 /* crew page stats line */
 .board-stats { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 .board-stats b { color: var(--text); }
+
+.acct-menu .menu-sub { font-size: 0.78rem; color: var(--muted); padding-top: 4px; }
+.acct-menu .menu-sub b { color: var(--text); }
