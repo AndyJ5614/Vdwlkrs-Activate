@@ -150,4 +150,18 @@ textarea.note:focus { outline: none; border-color: var(--blue); }
 .d-veryhard { --diff: var(--pink); }
 .d-none { --diff: var(--line); }
 
+/* Trophy colors */
+.trophy { font-weight: 800; }
+.t-bronze { --tc: #e08a4f; }
+.t-silver { --tc: #d7dde8; }
+.t-gold { --tc: #ffd24a; }
+.t-platinum { --tc: #9ff3ff; }
+.trophy, .tick { color: var(--tc); }
+.trophy { text-shadow: 0 0 10px color-mix(in srgb, var(--tc) 55%, transparent); }
+.t-platinum.trophy { background: linear-gradient(90deg, #9ff3ff, #e6d4ff, #9ff3ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tick { opacity: 0.6; }
+.tick.hit { color: var(--tc); opacity: 1; }
+.tick::before { background: var(--tc); opacity: 0.5; }
+.tick.hit::before { background: var(--tc); box-shadow: 0 0 8px var(--tc); opacity: 1; }
+
 footer { color: var(--muted); font-size: 0.8rem; text-align: center; margin-top: 30px; }

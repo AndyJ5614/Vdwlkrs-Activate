@@ -5,13 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Credits · Vdwlkrs Activate Checklist</title>
   <style>
-    body { margin: 0; font-family: system-ui, sans-serif; background: #0d1117; color: #e6edf3; line-height: 1.5; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #07080d; color: #e6edf3; line-height: 1.5; }
     main { max-width: 640px; margin: 0 auto; padding: 24px 18px 48px; }
     a { color: #2fd3e8; }
     h1 { font-size: 1.6rem; margin: 8px 0 4px; }
     h2 { font-size: 1.1rem; margin-top: 28px; }
     .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
     .muted { color: #8b949e; font-size: 0.9rem; }
+    .crew { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 12px 0; }
+    @media (min-width: 560px) { .crew { grid-template-columns: repeat(4, 1fr); } }
+    .member { background: #10131c; border: 1px solid #262b3b; border-radius: 16px; padding: 16px 10px 14px; text-align: center; position: relative; overflow: hidden; }
+    .member::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120px 80px at 50% 0%, var(--c), transparent 70%); opacity: 0.18; }
+    .member img { width: 84px; height: 84px; border-radius: 50%; border: 3px solid var(--c); box-shadow: 0 0 16px var(--c), inset 0 0 8px var(--c); position: relative; animation: bob 3s ease-in-out infinite; }
+    .member:nth-child(2) img { animation-delay: -0.75s; }
+    .member:nth-child(3) img { animation-delay: -1.5s; }
+    .member:nth-child(4) img { animation-delay: -2.25s; }
+    .member .nm { display: block; margin-top: 10px; font-weight: 900; font-size: 1.15rem; color: var(--c); text-shadow: 0 0 10px var(--c); position: relative; letter-spacing: 0.03em; }
+    .member .sub { display: block; color: #8b949e; font-size: 0.8rem; position: relative; }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @media (prefers-reduced-motion: reduce) { .member img { animation: none; } }
+    .vd { background: linear-gradient(90deg, #ff4fd8, #4d8dff, #3dff8f, #ff9a3c); -webkit-background-clip: text; background-clip: text; color: transparent; }
   </style>
 </head>
 <body>
@@ -19,6 +32,14 @@
     <a href="./">← Back to checklist</a>
     <h1>Credits</h1>
     <p class="muted">All badge info on this site comes from Activate players in the community. Thank you!</p>
+
+    <h2>The <span class="vd">Vdwlkrs</span></h2>
+    <div class="crew">
+      <div class="member" style="--c:#ff4fd8"><img src="assets/avatars/andy.svg" alt="Andy's avatar"><span class="nm">Andy</span><span class="sub">Sunhi</span></div>
+      <div class="member" style="--c:#4d8dff"><img src="assets/avatars/jp.svg" alt="JP's avatar"><span class="nm">JP</span><span class="sub">&nbsp;</span></div>
+      <div class="member" style="--c:#3dff8f"><img src="assets/avatars/mikey.svg" alt="Mikey's avatar"><span class="nm">Mikey</span><span class="sub">&nbsp;</span></div>
+      <div class="member" style="--c:#ff9a3c"><img src="assets/avatars/trent.svg" alt="Trent's avatar"><span class="nm">Trent</span><span class="sub">&nbsp;</span></div>
+    </div>
 
     <h2>Badge info</h2>
     <div class="card">

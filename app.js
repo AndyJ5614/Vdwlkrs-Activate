@@ -3,18 +3,18 @@
 const STORE_KEY = "vdwlkrs-activate-v1";
 const DIFFS = ["Easy", "Medium", "Hard", "Very Hard"];
 const TROPHIES = [
-  { name: "Bronze", at: 25 },
-  { name: "Silver", at: 50 },
-  { name: "Gold", at: 75 },
+  { name: "Bronze", at: 25, cls: "t-bronze" },
+  { name: "Silver", at: 50, cls: "t-silver" },
+  { name: "Gold", at: 75, cls: "t-gold" },
 ];
 
 let badges = [];
 let state = loadState();
-const ui = { search: "", room: "all", difficulty: "all", status: "remaining", sort: "name", open: new Set(), shown: new Set() };
+const ui = { search: "", room: "all", difficulty: "all", status: "remaining", sort: state.sort || "difficulty", open: new Set(), shown: new Set() };
 
 // ---------- storage ----------
 function loadState() {
-  const empty = { earned: {}, pinned: {}, notes: {}, excludedRooms: [] };
+  const empty = { earned: {}, pinned: {}, notes: {}, excludedRooms: [], sort: "difficulty" };
   try {
     const raw = localStorage.getItem(STORE_KEY);
     return raw ? { ...empty, ...JSON.parse(raw) } : empty;
@@ -64,11 +64,11 @@ function renderProgress() {
   $("count").innerHTML = `${earned} <span>/ ${total} badges</span>`;
   $("barFill").style.width = total ? (earned / total) * 100 + "%" : "0";
 
-  const marks = [...TROPHIES.filter((t) => t.at < total), { name: "Platinum", at: total }];
+  const marks = [...TROPHIES.filter((t) => t.at < total), { name: "Platinum", at: total, cls: "t-platinum" }];
   $("bar").querySelectorAll(".tick").forEach((t) => t.remove());
   marks.forEach((m) => {
     const el = document.createElement("div");
-    el.className = "tick" + (earned >= m.at ? " hit" : "");
+    el.className = "tick " + m.cls + (earned >= m.at ? " hit" : "");
     el.style.left = Math.min(100, (m.at / total) * 100) + "%";
     el.textContent = m.name === "Platinum" ? "💎" : m.at;
     el.title = `${m.name} trophy`;
@@ -76,7 +76,9 @@ function renderProgress() {
   });
 
   const next = marks.find((m) => earned < m.at);
-  $("next").textContent = next ? `${next.at - earned} more to ${next.name}` : "Platinum! 💎";
+  $("next").innerHTML = next
+    ? `${next.at - earned} more to <span class="trophy ${next.cls}">${next.name}</span>`
+    : `<span class="trophy t-platinum">Platinum!</span> 💎`;
 }
 
 function badgeHTML(b) {
@@ -196,7 +198,8 @@ document.addEventListener("input", (e) => {
 $("search").addEventListener("input", (e) => { ui.search = e.target.value; renderList(); });
 $("room").addEventListener("change", (e) => { ui.room = e.target.value; renderList(); });
 $("difficulty").addEventListener("change", (e) => { ui.difficulty = e.target.value; renderList(); });
-$("sort").addEventListener("change", (e) => { ui.sort = e.target.value; renderList(); });
+$("sort").value = ui.sort;
+$("sort").addEventListener("change", (e) => { ui.sort = state.sort = e.target.value; saveState(); renderList(); });
 
 // ---------- start ----------
 fetch("data/badges.json")
